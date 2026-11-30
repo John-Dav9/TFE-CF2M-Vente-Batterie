@@ -154,14 +154,17 @@ Le livrable final est un site déployé en préproduction sur VPS, avec son dép
 
 **Critères d'évaluation proposés** (à valider par le formateur)
 
+#### Principal : 
+
+- Usage maîtrisé de Claude Code : branches propres, `git diff` relus, notes `documentation-dev/`, `MEMORY.md` à jour.
+
 - Respect des règles imposées : centimes en `int`, UUIDv7, snapshot `OrderItem`, transitions de workflow, aucun `fetch()` manuel.
 - Parcours d'achat complet fonctionnel, avec les 3 scénarios de paiement et l'email dans Mailpit.
 - Tests et lints au vert, CI fonctionnelle.
 - Sécurité : authentification, CSRF, contrôle d'accès, uploads, secrets.
-- Usage maîtrisé de Claude Code : branches propres, `git diff` relus, notes `documentation-dev/`, `MEMORY.md` à jour.
+
 
 **Questions ouvertes**
 
-- Dates de début, jalons intermédiaires et date de remise.
+- 30 novembre  au 14 décembre
 - Travail individuel.
-- Pondération des critères d'évaluation.
