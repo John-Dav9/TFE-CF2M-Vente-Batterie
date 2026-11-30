@@ -108,7 +108,7 @@ Claude ne peut pas faire de commits lui-même, ni créer de branche, ni pousser.
 
 ## 8. Mémoire du projet
 
-Mémoire partagée et versionnée (décisions, préférences, points ouverts) — à consulter et à tenir à jour :
+Mémoire partagée et versionnée (décisions, préférences, points ouverts) — à consulter et à tenir à jour. **La session principale** met à jour le « Point de reprise » (date et branche obtenues par commande) à la fin de chaque tâche significative ; `architecte` y ajoute ses décisions.
 
 @.claude/MEMORY.md
 
@@ -116,7 +116,7 @@ Mémoire partagée et versionnée (décisions, préférences, points ouverts) �
 
 ## 9. Documentation de référence
 
-À lire seulement quand la tâche le demande. **Ces fichiers ne sont pas encore rédigés** : les créer (agent `redacteur-docs`) au fur et à mesure que les éléments correspondants existent.
+À lire seulement quand la tâche le demande. **Ces fichiers ne sont pas encore rédigés** : les créer (agent `redacteur-docs` ; ADR de `decisions/` : agent `architecte`) au fur et à mesure que les éléments correspondants existent.
 - Architecture : `docs/architecture/overview.md`
 - Schéma BDD : `docs/architecture/database-schema.md`
 - Décisions : `docs/architecture/decisions/`

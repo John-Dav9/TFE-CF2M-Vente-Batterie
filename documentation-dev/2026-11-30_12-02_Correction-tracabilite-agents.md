@@ -17,9 +17,16 @@
 
 - `CLAUDE.md` — modifié (§7)
 - `.claude/models.md` — modifié
-- `.claude/agents/*.md` (10 agents) — modifié (section « Fin de mission »)
-- `.claude/agents/redacteur-docs.md` — modifié (périmètre)
-- `.claude/agents/verificateur.md` — modifié (arrêt si prérequis absents, section « Fin de mission » ajoutée)
+- `.claude/agents/admin-crud.md` — modifié (« Fin de mission » normalisée)
+- `.claude/agents/architecte.md` — modifié (« Fin de mission » normalisée)
+- `.claude/agents/auditeur-securite.md` — modifié (« Fin de mission » normalisée)
+- `.claude/agents/debogueur.md` — modifié (« Fin de mission » normalisée)
+- `.claude/agents/dev-symfony.md` — modifié (« Fin de mission » normalisée)
+- `.claude/agents/devops.md` — modifié (« Fin de mission » normalisée)
+- `.claude/agents/migrations.md` — modifié (« Fin de mission » normalisée)
+- `.claude/agents/testeur.md` — modifié (« Fin de mission » normalisée)
+- `.claude/agents/redacteur-docs.md` — modifié (périmètre sans `documentation-dev/`, « Fin de mission » normalisée)
+- `.claude/agents/verificateur.md` — modifié (arrêt si prérequis absents, « Fin de mission » ajoutée)
 - `documentation-dev/_modele.md` — modifié
 - `.claude/MEMORY.md` — modifié (décision)
 - `documentation-dev/2026-11-30_12-02_Correction-tracabilite-agents.md` — créé

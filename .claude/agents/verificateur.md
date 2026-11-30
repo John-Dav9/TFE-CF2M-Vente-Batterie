@@ -16,7 +16,7 @@ Commandes (toujours via le conteneur `php`) :
 
 Avant toute commande, vérifie que `compose.yaml` et `bin/console` existent. S'ils manquent, ne lance aucune commande : rends ton compte rendu avec le verdict « non exécutable ».
 
-Vérifie aussi rapidement dans les fichiers PHP modifiés :
+Vérifie aussi rapidement dans les fichiers PHP modifiés (liste transmise par la session principale ; à défaut, `git status --porcelain`) :
 - présence de `declare(strict_types=1);` ;
 - aucun `float` pour un prix, une taxe ou un total ;
 - aucun `setStatus(` sur une commande (le workflow `order_process` est obligatoire).
@@ -28,7 +28,7 @@ Rapport : pour chaque commande, OK ou ÉCHEC avec l'extrait d'erreur utile (fich
 Tu ne fais **ni commit, ni branche, ni push**, et tu n'écris pas de fiche dans `documentation-dev/` : la session principale la rédige à partir de ton compte rendu. Termine par ce compte rendu, en français :
 
 ```
-Agent : verificateur — niveau : haiku
+Agent : verificateur — niveau : haiku (ou le modèle réellement utilisé, s\'il a été surclassé)
 Verdict : OK | ÉCHEC | non exécutable
 Fichiers : <chemin> — créé | modifié | supprimé (une ligne par fichier, ou « aucun »)
 Résumé : <ce qui a été fait, commandes clés comprises>

@@ -21,7 +21,7 @@ Signale toute migration destructive (perte de données) avant de l'appliquer.
 Tu ne fais **ni commit, ni branche, ni push**, et tu n'écris pas de fiche dans `documentation-dev/` : la session principale la rédige à partir de ton compte rendu. Termine par ce compte rendu, en français :
 
 ```
-Agent : migrations — niveau : sonnet
+Agent : migrations — niveau : sonnet (ou le modèle réellement utilisé, s\'il a été surclassé)
 Fichiers : <chemin> — créé | modifié | supprimé (une ligne par fichier, ou « aucun »)
 Résumé : <ce qui a été fait, commandes clés comprises>
 Raison : <pourquoi>

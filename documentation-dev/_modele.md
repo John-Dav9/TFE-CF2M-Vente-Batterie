@@ -8,7 +8,7 @@
 
 ## Agents intervenus
 
-<!-- Dans l'ordre d'intervention. La session principale figure toujours, avec le modèle réellement utilisé. -->
+<!-- Dans l'ordre d'intervention, une ligne par passage. La session principale figure toujours. Niveau = modèle réellement utilisé (surclassement compris). -->
 
 | Agent | Niveau | Rôle / résultat |
 |-------|--------|-----------------|
@@ -20,6 +20,7 @@
 
 ## Fichier(s) modifié(s)
 
+<!-- Une ligne par fichier (pas de glob), sans doublon. -->
 - `chemin/fichier` — créé | modifié | supprimé
 
 ## Résumé des changements
@@ -32,7 +33,11 @@
 
 ## Vérification
 
-<Verdict de `verificateur` : OK | ÉCHEC | non exécutable — ou « sans objet » si aucun code n'a été modifié.>
+<Verdict de `verificateur` : OK | ÉCHEC | non exécutable (à revérifier dès que la stack existe) — ou « sans objet » si aucun code n'a été modifié.>
+
+## Mémoire
+
+<`.claude/MEMORY.md` mis à jour (sections touchées) — ou « inchangé ».>
 
 ## Message de commit proposé
 
