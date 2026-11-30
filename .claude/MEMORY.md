@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-11-27** — Branche `feature/03-install-prerequis`. Dépôt toujours en pré-installation : documentation et configuration uniquement (`README.md`, `CLAUDE.md`, `PLAN.md`, `RESUME.md`, `PREREQUIS.md`, `.gitattributes`, `.claude/`, `documentation-dev/`). `PREREQUIS.md` (guide du poste Windows 11 : WSL2 + Ubuntu 24.04, PHP 8.4+ / Composer / Symfony CLI dans WSL, Docker Desktop, Git, SSH GitHub, éditeur, Claude Code) vient d'être rédigé et est lié depuis le `README.md`. Aucun squelette Symfony, aucun `compose.yaml`, aucun test. Prochaine étape : étape 0 (décisions) puis étape 1 (stack Docker, agent `devops`) de `PLAN.md`.
+- **2026-11-30** — Branche `feature/04-update-doc`. Dépôt toujours en pré-installation : documentation et configuration uniquement (`README.md`, `CLAUDE.md`, `PLAN.md`, `RESUME.md`, `PREREQUIS.md`, `.gitattributes`, `.gitignore`, `.claude/`, `documentation-dev/`). Chaîne de traçabilité des agents normalisée et testée deux fois (fiches du 2026-11-30 dans `documentation-dev/`, modèle `_modele.md`). `.gitignore` complété (secrets `.env.local`, `vendor/`, `var/`, uploads). Environnement vérifié : Docker 29.9.3 opérationnel, Compose v5.7.1, ports 8000/8080/8025/3306 libres. Aucun squelette Symfony, aucun `compose.yaml`, aucun test. Prochaine étape : étape 0 (décisions) puis étape 1 (stack Docker, agent `devops`) de `PLAN.md`.
 
 ## À faire
 
@@ -18,6 +18,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 - Fixtures de démo : `doctrine/doctrine-fixtures-bundle` + `zenstruck/foundry` (2026-11-26).
 - Poste de dev : PHP 8.4 minimum, Composer et Symfony CLI aussi installés dans WSL pour l'outillage local ; le projet s'exécute toujours dans Docker (commandes via `docker compose exec php`, pas de `symfony serve`) (2026-11-27).
+- Traçabilité : la session principale (jamais un sous-agent) rédige une fiche `documentation-dev/` par action ou enchaînement, selon `_modele.md`, à partir des comptes rendus « Fin de mission » normalisés des agents ; `redacteur-docs` se limite à `docs/` et `README.md` (2026-11-30).
 
 ## Points ouverts
 
