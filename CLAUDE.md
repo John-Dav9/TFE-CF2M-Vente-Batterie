@@ -85,7 +85,7 @@ Toutes les commandes CLI (Composer, Symfony Console, PHPUnit) doivent être exé
 
 ## 6. Agents spécialisés
 
-Déléguer aux sous-agents de `.claude/agents/` (règles de choix et enchaînements types — nouvelle fonctionnalité, correction de bug, préproduction : `.claude/models.md` ; en cas de doute entre deux niveaux, prendre le plus élevé) :
+Déléguer aux sous-agents de `.claude/agents/` (règles de choix, enchaînements types et règles transverses : `.claude/models.md` ; en cas de doute entre deux niveaux, prendre le plus élevé) :
 - Haiku : `verificateur` (tests + lint), `redacteur-docs`, `admin-crud` (EasyAdmin simple)
 - Sonnet : `dev-symfony`, `migrations`, `testeur`, `devops`
 - Opus : `architecte`, `auditeur-securite`, `debogueur`
@@ -96,11 +96,12 @@ Toute modification de code se termine par un passage de `verificateur`.
 
 ## 7. Commits et documentation
 
-Claude ne peut pas faire de commits lui-même, ni créer de branche, mais il doit générer des messages de documentation à chaque action dans le dossier `documentation-dev/`. Toujours utiliser le format suivant :
-- Format : YYYY-MM-DD_HH-MM_Description-courte.md
-- L'horodatage (obtenu via `date +%Y-%m-%d_%H-%M`) sert d'ordre chronologique : aucune numérotation. Si un fichier porte déjà le même horodatage, regrouper les actions dans ce fichier plutôt que d'en créer un second.
-- Ajouter la liste d'agents et leurs actions : `Agent: <nom de l'agent <Modele: <haiku|sonnet|opus> >`.
-- Contenu minimal : date, fichier(s) modifié(s), résumé des changements, raison
+Claude ne peut pas faire de commits lui-même, ni créer de branche, ni pousser. À chaque action, **la session principale** (jamais un sous-agent) rédige une fiche dans `documentation-dev/` :
+- **Une fiche par action ou par enchaînement d'agents**, écrite à la fin, à partir des comptes rendus « Fin de mission » des agents.
+- **Nom du fichier :** `YYYY-MM-DD_HH-MM_Description-courte.md`.
+- **Date et branche obtenues par commande au moment d'écrire** : `date +%Y-%m-%d_%H-%M` et `git branch --show-current` (jamais déduites ni reprises d'une fiche précédente).
+- **Avant de créer le fichier :** lister `documentation-dev/`. L'horodatage sert d'ordre chronologique (aucune numérotation) ; si une fiche porte déjà le même horodatage, y regrouper les actions plutôt que d'en créer une seconde.
+- **Contenu :** suivre le modèle `documentation-dev/_modele.md` — date, branche, agents intervenus dans l'ordre (dont la session principale, avec le modèle réellement utilisé) avec niveau et résultat, échecs et reprises, fichier(s) avec statut, résumé, raison, vérification (verdict de `verificateur` ou « sans objet »), message de commit proposé.
 
 
 ---

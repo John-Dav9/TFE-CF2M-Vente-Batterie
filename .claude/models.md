@@ -7,7 +7,7 @@ Règle générale : prendre le modèle **le moins coûteux capable de faire la t
 | Agent | Quand l'utiliser |
 |-------|------------------|
 | `verificateur` | Après **toute** modification de code : tests PHPUnit + lints (container, Twig, YAML). Ne corrige rien, rapporte. |
-| `redacteur-docs` | Rédiger ou mettre à jour la documentation (`docs/`, `documentation-dev/`, `README.md`). |
+| `redacteur-docs` | Rédiger ou mettre à jour la documentation (`docs/`, `README.md`). Pas les fiches de `documentation-dev/`. |
 | `admin-crud` | CRUD EasyAdmin simple sur une entité existante (champs, filtres, menu), sans logique métier. |
 
 ## Sonnet — développement courant
@@ -33,4 +33,11 @@ Règle générale : prendre le modèle **le moins coûteux capable de faire la t
 - Correction de bug : `debogueur` → `testeur` (test de non-régression) → `verificateur`.
 - Avant une mise en préproduction : `auditeur-securite` → `devops` → `verificateur`.
 
-Les agents ne font **ni commit ni branche**. Ils terminent par un compte rendu (fichiers modifiés, résumé, raison) que la session principale reporte dans `documentation-dev/` au format `Agent: <nom> <Modele: <haiku|sonnet|opus>>`.
+## Règles transverses
+
+- **Toute modification de code se termine par `verificateur`.** S'il échoue, renvoyer à l'agent d'origine (ou `debogueur` après deux échecs).
+- Monter d'un niveau (haiku → sonnet → opus) si un agent échoue deux fois sur la même tâche.
+- Chaque agent termine par le compte rendu normalisé de sa section « Fin de mission » (agent, niveau, fichiers avec statut, résumé, raison, commit proposé).
+- À la fin de chaque action ou enchaînement, **la session principale** (jamais un sous-agent) rédige **une seule fiche** dans `documentation-dev/` selon `documentation-dev/_modele.md`, à partir des comptes rendus (voir `CLAUDE.md` §7).
+- Aucun agent ne fait de commit, ne crée de branche ni ne pousse : c'est l'humain qui s'en charge.
+- Tout se fait en français (code commenté, messages de validation, docs).
