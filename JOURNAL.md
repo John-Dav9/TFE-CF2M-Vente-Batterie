@@ -136,3 +136,5 @@ Message de commit proposé :
 docs: report des décisions de l'étape 0 (batterie et percussions, public cible)
 
 Ensuite, crée une branche (par exemple feature/05-docker), fais /clear, puis demande-moi l'étape 1 (stack Docker avec l'agent devops). Tu peux aussi me donner dès maintenant la liste des langues et la catégorie d'instrument.
+
+**ETAPE 1 — Stack Docker de dev**
