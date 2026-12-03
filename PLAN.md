@@ -40,21 +40,21 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Générer le squelette `--webapp` **dans le conteneur `php`**.
-- [ ] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit).
-- [ ] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony.
-- [ ] Ne jamais committer `.env.local` ni de secrets.
+- [x] Générer le squelette `--webapp` **dans le conteneur `php`**.
+- [x] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit).
+- [x] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony.
+- [x] Ne jamais committer `.env.local` ni de secrets.
 
 ## Étape 3 — Installation des bundles
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] `vich/uploader-bundle`, `liip/imagine-bundle`
-- [ ] `easycorp/easyadmin-bundle` (v5)
-- [ ] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo`
-- [ ] `symfony/workflow`
-- [ ] En `--dev` : `doctrine/doctrine-fixtures-bundle`, `zenstruck/foundry`
-- [ ] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`).
+- [x] `vich/uploader-bundle`, `liip/imagine-bundle`
+- [x] `easycorp/easyadmin-bundle` (v5)
+- [x] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo`
+- [x] `symfony/workflow`
+- [x] En `--dev` : `doctrine/doctrine-fixtures-bundle`, `zenstruck/foundry`
+- [x] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`).
 
 ## Étape 4 — Modèle de données
 
