@@ -226,3 +226,53 @@ Ensuite, créez la branche de l'étape 3, faites `/clear` et demandez-moi l'éta
 `JOURNAL.md` est restructuré : un titre par étape, puis pour chaque échange le prompt ou la commande (en citation) suivi de la réponse finale. Les traces techniques collées depuis le terminal (diffs de `MEMORY.md` et `PLAN.md`, commandes shell, lancements d'agents) ont été retirées : elles figurent déjà dans les fiches de `documentation-dev/`. Un modèle d'échange est en commentaire en tête du fichier pour les prochaines entrées.
 
 ---
+
+## Étape 3 — Installation des bundles
+
+### 7. Nom de la branche de l'étape 3
+
+**Prompt / commande**
+
+> comment j'appelle la branche de l'etape 3 ??
+
+**Réponse de Claude**
+
+Je propose **`feature/07-bundles`**. Elle suit votre règle de nommage, `feature/NN-description` en minuscules. Les numéros suivent l'ordre des branches (05 pour Docker, 06 pour Symfony) et non celui des étapes du plan, d'où 07 pour l'étape 3.
+
+Après avoir commité l'étape 2 sur `feature/06-symfony`, créez-la avec `git switch -c feature/07-bundles`, faites `/clear` et demandez-moi l'étape 3.
+
+---
+
+### 8. Installation des bundles
+
+**Prompt / commande**
+
+> etape 3
+
+**Réponse de Claude**
+
+L'étape 3 est terminée : tous les bundles de la stack sont installés, sans rien forcer, et `verificateur` a rendu un verdict **OK**.
+
+| Paquet | Version |
+|---|---|
+| EasyAdmin | 5.10.4 (compatible PHP 8.5 et Symfony 7.4) |
+| VichUploader | 3.0.0 |
+| LiipImagine | 2.19.0 |
+| UX Twig Component / Live Component | 3.8.0 / 3.8.1 |
+| Workflow | 7.4.24 |
+| Fixtures (dev) | 4.3.1 |
+| Foundry (dev) | 2.17.1 |
+
+- **Images des produits (Vich) :** rangées dans `public/uploads/products/` avec un nom unique ; le fichier est supprimé quand l'image est remplacée ou le produit supprimé.
+- **Miniatures (Liip) :** générées avec `gd`, en webp : `product_thumb` (300×300) et `product_detail` (800 px de large), dans `public/media/cache`.
+- **Workflow :** composant installé, aucun workflow défini (étape 9).
+- **Vérifications :** lints, PHPUnit (avec l'extension Foundry), `doctrine:fixtures:load` et page d'accueil OK.
+- **Points ouverts notés dans `MEMORY.md` :** configuration de Vich et Liip écrite à la main (recettes communautaires non autorisées), recette `security-csrf` ignorée (à voir à l'étape 7), routes EasyAdmin absentes tant qu'il n'y a pas de tableau de bord (étape 11), dossier d'uploads à recréer après un clone, miniatures webp à tester à l'étape 5.
+
+Message de commit proposé :
+
+```
+feat: installation des bundles (Vich, LiipImagine, EasyAdmin 5, UX Live/Twig Component, Workflow, fixtures, Foundry)
+```
+
+---
