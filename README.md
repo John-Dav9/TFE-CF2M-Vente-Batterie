@@ -6,7 +6,7 @@ Création d'un site d'e-commerce factice sur les instruments de musique pour les
 
 Choix de la famille ou des sortes d'instruments :
 
-[VOTRE CHOIX]
+[Batterie et percussions]
 
 ## Liste des commandes claudes
 
@@ -23,20 +23,21 @@ Choix de la famille ou des sortes d'instruments :
 
 # E-Commerce Sandbox (Symfony 7.4 LTS)
 
-**Objectif** : Présentation d'une famille d'instruments de musique [VOTRE CHOIX] Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
+**Objectif** : Présentation d'une famille d'instruments de musique [Batterie et percussions] Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
 L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
 
-**Public cible** : Passionnés de musique et [VOTRE CHOIX].
+**Public cible** : Passionnés de musique et [Batterie et percussions].
 
-**Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. Par contre, il sera dans un second temps mis en dans des langues étrangères [anglais, Espagnol etc... ou  VOS CHOIX]
+**Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. Il sera traduit dans un second temps en anglais, néerlandais et espagnol (le français restant la langue principale).
 
 **Stack** : Symfony 7.4 LTS --webapp | PHP 8.5 | MariaDB 11.4 | Docker en development | ImportMap | AssetMapper | Symfony UX.
 
-**Stack Docker de dev** : 
+**Stack Docker de dev** :
 
 En `WSL` sous Windows 11, utilisation d'images Docker
 
-5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit). 
+5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit).
+
 - **Langage :** PHP 8.5+ (`declare(strict_types=1);` obligatoire en haut de chaque fichier PHP).
 - **ORM :** Doctrine ORM 3.x (Migrations obligatoires, aucun `doctrine:schema:update --force`).
 - **Front-end :** Twig + **AssetMapper** (zéro Node.js / Webpack) + **Symfony UX** (`ux-twig-component`, `ux-live-component`, `ux-turbo`).
@@ -44,4 +45,3 @@ En `WSL` sous Windows 11, utilisation d'images Docker
 - **Back-office :** `EasyAdminBundle` 5.
 
 **Environnements** : dev (Docker local) → préproduction (GitHub CI) | La production se fera dans un second temps.
-
