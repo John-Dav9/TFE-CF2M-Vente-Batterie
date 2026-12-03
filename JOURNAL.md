@@ -276,3 +276,37 @@ feat: installation des bundles (Vich, LiipImagine, EasyAdmin 5, UX Live/Twig Com
 ```
 
 ---
+
+## Étape 4 — Modèle de données
+
+### 9. Catégories et lancement de l'étape 4
+
+**Prompt / commande**
+
+> categorie avec sous categorie, etape 4
+
+**Réponse de Claude**
+
+Choix enregistré : catégories avec sous-catégories. `architecte` a conçu le modèle (`docs/architecture/database-schema.md`, ADR `docs/architecture/decisions/0001-modele-de-donnees.md`) puis m'a remonté des points à trancher, que je vous ai posés :
+
+| Question | Votre réponse |
+|---|---|
+| Compte obligatoire pour commander ? | Oui |
+| Adresse de livraison copiée sur la commande ? | Oui |
+| Marque des produits ? | Simple champ texte |
+| Garder les anciens fichiers d'image ? | Oui |
+
+Enchaînement : `architecte` → `dev-symfony` (entités) → `migrations` (migration initiale) → `devops` (base de test `app_test`, refusée faute de droits) → `testeur` (44 tests) → `verificateur` (**OK**).
+
+- **Entités :** `User` (table `app_user`), `Category` (2 niveaux, slug automatique), `Product`, `Order` (table `customer_order`, référence `CMD-AAAAMMJJ-XXXXXX`, adresse de livraison), `OrderItem` (copie figée).
+- **Statut :** aucune méthode `setStatus()` ; seul le workflow change le statut, un test d'architecture le garantit.
+- **Base de test :** script `docker/database/init/01-test-db.sql`, droits limités à `app_test`.
+- **Points ouverts :** `Product::initializeStock()` (équivalent d'un `setStock`, à revoir à l'étape 11), fichiers en 0666 écrits par le conteneur, dépréciations LiipImagine.
+
+Message de commit proposé :
+
+```
+feat: modèle de données (User, Category, Product, Order, OrderItem), migration initiale, base de test et tests
+```
+
+---
