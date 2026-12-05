@@ -5,12 +5,14 @@
 .env.local
 .env.local.php
 .env.*.local
+/config/secrets/prod/prod.decrypt.private.php
 
 # Dépendances et fichiers générés par Symfony
 /vendor/
 /var/
 /public/bundles/
 /public/assets/
+/assets/vendor/
 
 # Uploads produits (VichUploader) et miniatures (LiipImagine)
 /public/uploads/

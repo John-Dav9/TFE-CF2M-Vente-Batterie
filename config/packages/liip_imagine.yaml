@@ -1,0 +1,37 @@
+# Génération de miniatures (LiipImagineBundle)
+liip_imagine:
+    # imagick n'est pas installé : gd (compilé avec webp)
+    driver: gd
+
+    # Images générées dans public/media/cache (public/media ignoré par git)
+    cache: default
+
+    # Les images sources sont lues depuis public/ (ex. uploads/products/xxx.jpg)
+    loaders:
+        default:
+            filesystem:
+                data_root: '%kernel.project_dir%/public'
+
+    resolvers:
+        default:
+            web_path:
+                web_root: '%kernel.project_dir%/public'
+                cache_prefix: media/cache
+
+    webp:
+        generate: false
+
+    filter_sets:
+        # Miniature carrée pour les listes de produits
+        product_thumb:
+            quality: 80
+            format: webp
+            filters:
+                thumbnail: { size: [300, 300], mode: outbound }
+
+        # Image de la fiche produit (800 px de large, hauteur proportionnelle)
+        product_detail:
+            quality: 85
+            format: webp
+            filters:
+                relative_resize: { widen: 800 }

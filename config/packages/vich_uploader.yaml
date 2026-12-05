@@ -1,0 +1,17 @@
+# Téléversement de fichiers (images produits) : seul le nom de fichier est stocké en base.
+vich_uploader:
+    db_driver: orm
+    metadata:
+        type: attribute
+
+    mappings:
+        products:
+            uri_prefix: /uploads/products
+            upload_destination: '%kernel.project_dir%/public/uploads/products'
+            # Nom unique garanti (évite les collisions entre fichiers homonymes)
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+            inject_on_load: false
+            # Les anciens fichiers sont conservés : OrderItem::productImage (snapshot) doit rester
+            # affichable dans l'historique des commandes (voir ADR 0001, décision 4).
+            delete_on_update: false
+            delete_on_remove: false
