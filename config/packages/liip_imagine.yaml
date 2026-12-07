@@ -18,20 +18,25 @@ liip_imagine:
                 web_root: '%kernel.project_dir%/public'
                 cache_prefix: media/cache
 
+    # Variante WebP : pour chaque miniature, Liip génère aussi « <fichier>.webp ».
+    # L'URL /media/cache/resolve/... redirige (302) vers le .webp si l'en-tête
+    # Accept annonce image/webp, sinon vers la miniature JPEG d'origine.
     webp:
-        generate: false
+        generate: true
+        quality: 80
+        cache: ~
+        data_loader: ~
+        post_processors: []
 
     filter_sets:
         # Miniature carrée pour les listes de produits
         product_thumb:
             quality: 80
-            format: webp
             filters:
                 thumbnail: { size: [300, 300], mode: outbound }
 
         # Image de la fiche produit (800 px de large, hauteur proportionnelle)
         product_detail:
             quality: 85
-            format: webp
             filters:
                 relative_resize: { widen: 800 }

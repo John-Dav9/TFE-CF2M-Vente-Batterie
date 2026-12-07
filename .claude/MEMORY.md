@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-03** — Branche `feature/08-modele-donnees`. Étape 4 close : entités `User` (`app_user`), `Category` (2 niveaux), `Product`, `Order` (`customer_order`), `OrderItem` (snapshot), enum `OrderStatus`, `ShippingAddress`, repositories, factories Foundry ; migration initiale `Version20261203135816` appliquée en dev et en test ; base `app_test` créée par `docker/database/init/01-test-db.sql` ; 44 tests verts. Conception : `docs/architecture/database-schema.md` et ADR 0001. Prochaine étape : étape 5 (données de démo, agent `testeur`).
+- **2026-12-07** — Branche `feature/09-donnees-demo`. Étape 5 close : stories Foundry (5 racines, 16 sous-catégories, 63 produits, 4 comptes `@demo.test` / `demo1234`), images GD générées au chargement, purger de fixtures compatible FK, miniatures Liip corrigées (nginx `/media/cache/`, WebP natif). 51 tests verts. Recharger la démo : `docker compose exec -u app php php bin/console doctrine:fixtures:load -n`. Prochaine étape : étape 6 (catalogue public, agent `dev-symfony`).
 
 ## À faire
 
@@ -29,6 +29,10 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - `declare(strict_types=1);` : dérogation pour les fichiers régénérés par Flex (`config/bundles.php`, `config/preload.php`, `config/reference.php`) ; obligatoire partout ailleurs (2026-12-03).
 - Recettes Flex `recipes-contrib` non autorisées : la configuration de Vich et Liip est écrite à la main (`config/bundles.php`, `config/packages/`, `config/routes/`) (2026-12-03).
 - Base de test `app_test` : créée par `docker/database/init/01-test-db.sql` (monté dans `/docker-entrypoint-initdb.d`, droits de `app` limités à `app_test`) ; sur un volume déjà initialisé, appliquer le script à la main (2026-12-03).
+- Données de démo : stories Foundry déterministes dans `src/Story/` (`AppStory` → `CatalogStory`, `UserStory`), images générées avec GD au chargement (aucune image téléchargée ni versionnée), `AppFixtures` réduite à l'appel de `AppStory` ; comptes `admin@demo.test` (ROLE_ADMIN) et clients `claire|thomas|amina@demo.test`, mot de passe factice `demo1234` (2026-12-07).
+- Purge des fixtures : purger dev/test suspendant `FOREIGN_KEY_CHECKS` (décoration du purger du bundle) à cause de la FK auto-référencée `category.parent_id` ; `--purge-with-truncate` inutilisable (2026-12-07).
+- Miniatures : nginx `location ^~ /media/cache/` vers Symfony ; WebP natif Liip (`webp.generate: true`, pas de `format` dans les filter sets) ; dans Twig : `('uploads/products/' ~ imageFilename)|imagine_filter('product_thumb')` (2026-12-07).
+- Fin de chaque étape : la session principale fournit toujours, en plus du message de commit, le bloc complet de commandes pour mettre en ligne et tout synchroniser (commit, push, pull request, mise à jour de `main` après fusion, nettoyage des branches, nouvelle branche, synchronisation de l'environnement Docker) (2026-12-07).
 
 ## Points ouverts
 
@@ -37,11 +41,10 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - `composer.json` : `name` / `description` non renseignés (`composer validate` en mode publication) — sans gravité.
 - Recette `symfony/security-csrf` ignorée par Flex (conflit de versions) : à vérifier à l'étape 7 (authentification, CSRF).
 - `config/routes/easyadmin.yaml` charge `easyadmin.routes` sans Dashboard : aucune route exposée pour l'instant, à revérifier à l'étape 11.
-- `public/uploads/products/` ignoré par git : à recréer après un clone (ou ajouter un `.gitkeep` / une création automatique).
-- Miniatures Liip en webp non testées de bout en bout : à valider à l'étape 5 avec les images de démo.
 - Traduction des données (noms / descriptions de catégories et produits en en, nl, es) : stratégie à décider à l'étape Traduction (ADR 0001).
 - Liste des pays livrés (BE, FR, NL, ES…) pour l'adresse de livraison : à fixer à l'étape 9.
 - `Product::initializeStock(int)` (ajoutée par `dev-symfony`) permet de fixer librement le stock (≥ 0) : équivaut à un `setStock`, à confirmer ou restreindre à l'étape 11 (EasyAdmin).
-- Umask du conteneur `php` : certains fichiers écrits par le conteneur sortent en 0666 (cache PHPUnit, `assets/vendor/`) ; correction durable à prévoir (agent `devops`).
+- Umask : php-fpm écrit en 0666 (le CLI `-u app` est déjà en 0022) ; `process.umask` refusé par FPM, `auto_prepend_file` sans effet, et Liip force ses dossiers en 0777. Piste : entrypoint lançant php-fpm après `umask 0022` (agent `devops`). Risque faible (fichiers ignorés par git, dev).
 - Dépréciations LiipImagine 2.19 (`FilterExtension`, `FilterTrait`) visibles en prod : à surveiller lors des mises à jour.
 - `docs/devops/docker-setup.md` devra documenter le script d'init de la base de test et la commande manuelle pour un volume existant.
+- Redirection Liip dépendante de l'en-tête `Accept` : vérifier / ajouter `Vary: Accept` si un cache partagé (CDN, proxy) est placé devant (préproduction).

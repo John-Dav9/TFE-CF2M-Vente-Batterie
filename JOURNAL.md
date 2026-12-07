@@ -310,3 +310,54 @@ feat: modèle de données (User, Category, Product, Order, OrderItem), migration
 ```
 
 ---
+
+## Étape 5 — Données de démo
+
+### 10. Avancement du projet
+
+**Prompt / commande**
+
+> on est a quel niveau ?
+
+**Réponse de Claude**
+
+Étapes 0 à 4 sur 13 terminées et commitées ; prochaine étape : 5 (données de démo). Le TP se termine le 14 décembre : environ une étape et demie par jour, en gardant du temps pour les étapes 8 à 10 (panier, commande, paiement).
+
+---
+
+### 11. Mise à jour locale après les pull requests
+
+**Prompt / commande**
+
+> j'ai fait toutes le pull request sur github. je veux faire les mises a jours et verifier les differences avec le projet en local
+
+**Réponse de Claude**
+
+`git fetch` : vos 4 branches sont fusionnées dans `main` sur GitHub. `main` locale avancée sur `origin/main` (`9aedc1f`), aucune différence de contenu avec `feature/08-modele-donnees`, aucune modification locale. Docker était inaccessible depuis WSL (intégration Docker Desktop à réactiver). Ménage possible : `git branch -d` des branches fusionnées.
+
+---
+
+### 12. Données de démo
+
+**Prompt / commande**
+
+> c'est bon je suis sur la branche feature/09
+
+**Réponse de Claude**
+
+L'étape 5 est terminée et `verificateur` a rendu un verdict **OK** (au second passage).
+
+- **Catalogue :** 5 catégories, 16 sous-catégories, 63 produits réalistes (marques, descriptions, prix en centimes, 4 en rupture, 2 inactifs).
+- **Comptes de démo** (mot de passe `demo1234`) : `admin@demo.test` (administrateur), `claire@demo.test`, `thomas@demo.test`, `amina@demo.test`.
+- **Images :** générées par le code au chargement, sans téléchargement ni fichier versionné.
+- **Miniatures :** deux bugs corrigés par `devops` (nginx bloquait leur génération ; webp servi avec un faux type) ; le navigateur reçoit maintenant le webp s'il l'accepte.
+- **Rechargement de la démo :** premier passage de `verificateur` en échec (la purge butait sur le lien catégorie → sous-catégorie) ; `testeur` a ajouté un nettoyage adapté, limité au dev et aux tests.
+- **Tests :** 51 tests au vert.
+
+Message de commit proposé :
+
+```
+feat: données de démo (catalogue batterie et percussions, utilisateurs, images GD), purger de fixtures et miniatures WebP
+```
+
+---
