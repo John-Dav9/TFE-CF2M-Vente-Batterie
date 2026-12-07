@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+    <section class="hero">
+        <h1>Batterie et percussions</h1>
+        <p>Fûts, cymbales, baguettes, peaux et accessoires pour les passionnés de rythme.</p>
+        <a class="button" href="{{ path('app_catalogue') }}">Voir tout le catalogue</a>
+    </section>
+
+    <section>
+        <h2>Nos univers</h2>
+        <ul class="category-tiles">
+            {% for root in rootCategories %}
+                <li><a href="{{ path('app_catalogue_category', {slug: root.slug}) }}">{{ root.name }}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Dernières nouveautés</h2>
+        <div class="product-grid">
+            {% for product in latestProducts %}
+                {% include '_partials/product_card.html.twig' with {product: product} only %}
+            {% else %}
+                <p>Aucun produit pour le moment.</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

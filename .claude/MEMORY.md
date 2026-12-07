@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-07** — Branche `feature/09-donnees-demo`. Étape 5 close : stories Foundry (5 racines, 16 sous-catégories, 63 produits, 4 comptes `@demo.test` / `demo1234`), images GD générées au chargement, purger de fixtures compatible FK, miniatures Liip corrigées (nginx `/media/cache/`, WebP natif). 51 tests verts. Recharger la démo : `docker compose exec -u app php php bin/console doctrine:fixtures:load -n`. Prochaine étape : étape 6 (catalogue public, agent `dev-symfony`).
+- **2026-12-07** — Branche `feature/10-catalogue`. Étape 6 close : catalogue public (accueil `/`, `/catalogue`, `/catalogue/{slug}`, `/produit/{uuid}`), pagination 12 par page, filtre par marque, menu des catégories (composant Twig `CategoryMenu`), filtre `|price`. 109 tests verts. Prochaine étape : étape 7 (authentification, agents `dev-symfony` → `auditeur-securite`).
 
 ## À faire
 
@@ -33,6 +33,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Purge des fixtures : purger dev/test suspendant `FOREIGN_KEY_CHECKS` (décoration du purger du bundle) à cause de la FK auto-référencée `category.parent_id` ; `--purge-with-truncate` inutilisable (2026-12-07).
 - Miniatures : nginx `location ^~ /media/cache/` vers Symfony ; WebP natif Liip (`webp.generate: true`, pas de `format` dans les filter sets) ; dans Twig : `('uploads/products/' ~ imageFilename)|imagine_filter('product_thumb')` (2026-12-07).
 - Fin de chaque étape : la session principale fournit toujours, en plus du message de commit, le bloc complet de commandes pour mettre en ligne et tout synchroniser (commit, push, pull request, mise à jour de `main` après fusion, nettoyage des branches, nouvelle branche, synchronisation de l'environnement Docker) (2026-12-07).
+- Catalogue : routes `app_home`, `app_catalogue`, `app_catalogue_category`, `app_product_show` ; pagination sans dépendance (`Doctrine Paginator` → `App\Catalogue\ProductPage`) ; paramètres de requête invalides (DTO `CatalogueQuery`) → 400 ; produit inactif → 404 ; nom affiché du site : « Rythme & Frappe » (2026-12-07).
 
 ## Points ouverts
 
@@ -48,3 +49,4 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Dépréciations LiipImagine 2.19 (`FilterExtension`, `FilterTrait`) visibles en prod : à surveiller lors des mises à jour.
 - `docs/devops/docker-setup.md` devra documenter le script d'init de la base de test et la commande manuelle pour un volume existant.
 - Redirection Liip dépendante de l'en-tête `Accept` : vérifier / ajouter `Vary: Accept` si un cache partagé (CDN, proxy) est placé devant (préproduction).
+- `CatalogueController::show()` teste `isActive()` lui-même (petite exception aux contrôleurs maigres) : envisager un `MapEntity(expr: ...)` ou une méthode de repository `findActive()` si d'autres règles de visibilité apparaissent.

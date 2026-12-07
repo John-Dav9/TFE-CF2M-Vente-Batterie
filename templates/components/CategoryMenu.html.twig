@@ -1,0 +1,14 @@
+<ul class="category-menu">
+    {% for root in this.categories %}
+        <li class="has-sub">
+            <a href="{{ path('app_catalogue_category', {slug: root.slug}) }}">{{ root.name }}</a>
+            {% if root.children|length > 0 %}
+                <ul class="submenu">
+                    {% for child in root.children %}
+                        <li><a href="{{ path('app_catalogue_category', {slug: child.slug}) }}">{{ child.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

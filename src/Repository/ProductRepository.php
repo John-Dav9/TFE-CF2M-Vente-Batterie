@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Catalogue\ProductPage;
 use App\Entity\Category;
 use App\Entity\Product;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
 
@@ -40,6 +42,49 @@ class ProductRepository extends ServiceEntityRepository
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Page de produits actifs (tous, ou ceux d'une catégorie racine / sous-catégorie), filtrable par marque.
+     */
+    public function findActivePage(?Category $category, ?string $brand, int $page, int $perPage = 12): ProductPage
+    {
+        $page = max(1, $page);
+
+        $qb = $this->createQueryBuilder('p')
+            ->join('p.category', 'c')
+            ->where('p.isActive = true')
+            ->orderBy('p.createdAt', 'DESC')
+            ->addOrderBy('p.name', 'ASC')
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage);
+
+        if (null !== $category) {
+            $qb->andWhere('c = :category OR c.parent = :category')->setParameter('category', $category);
+        }
+
+        if (null !== $brand && '' !== $brand) {
+            $qb->andWhere('p.brand = :brand')->setParameter('brand', $brand);
+        }
+
+        $paginator = new Paginator($qb, fetchJoinCollection: false);
+
+        return new ProductPage(array_values(iterator_to_array($paginator)), count($paginator), $page, $perPage);
+    }
+
+    /**
+     * Derniers produits actifs ajoutés (page d'accueil).
+     *
+     * @return list<Product>
+     */
+    public function findLatestActive(int $limit = 8): array
+    {
+        return $this->createQueryBuilder('p')
+            ->where('p.isActive = true')
+            ->orderBy('p.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 
     /**

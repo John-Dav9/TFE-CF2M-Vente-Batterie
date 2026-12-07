@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% set routeName = category ? 'app_catalogue_category' : 'app_catalogue' %}
+{% set routeParams = category ? {slug: category.slug} : {} %}
+
+{% block title %}{{ category ? category.name : 'Catalogue' }}{% endblock %}
+
+{% block body %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{{ path('app_home') }}">Accueil</a> /
+        {% if category %}
+            <a href="{{ path('app_catalogue') }}">Catalogue</a> /
+            {% if category.parent %}
+                <a href="{{ path('app_catalogue_category', {slug: category.parent.slug}) }}">{{ category.parent.name }}</a> /
+            {% endif %}
+            <span>{{ category.name }}</span>
+        {% else %}
+            <span>Catalogue</span>
+        {% endif %}
+    </nav>
+
+    <h1>{{ category ? category.name : 'Tout le catalogue' }}</h1>
+    {% if category and category.description %}<p class="lead">{{ category.description }}</p>{% endif %}
+
+    {% if category and category.children|length > 0 %}
+        <ul class="category-tiles">
+            {% for child in category.children %}
+                <li><a href="{{ path('app_catalogue_category', {slug: child.slug}) }}">{{ child.name }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="get" action="{{ path(routeName, routeParams) }}" class="filter-form">
+        <label for="brand">Marque</label>
+        <select name="brand" id="brand">
+            <option value="">Toutes les marques</option>
+            {% for brand in brands %}
+                <option value="{{ brand }}" {{ brand == currentBrand ? 'selected' }}>{{ brand }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="button">Filtrer</button>
+    </form>
+
+    <p class="result-count">{{ page.total }} produit{{ page.total > 1 ? 's' }}</p>
+
+    <div class="product-grid">
+        {% for product in page.items %}
+            {% include '_partials/product_card.html.twig' with {product: product} only %}
+        {% else %}
+            <p>Aucun produit ne correspond à votre sélection.</p>
+        {% endfor %}
+    </div>
+
+    {% if page.pagesCount > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+            {% if page.hasPrevious %}
+                <a href="{{ path(routeName, routeParams|merge({page: page.page - 1, brand: currentBrand})) }}" rel="prev">&laquo; Précédent</a>
+            {% endif %}
+            <span>Page {{ page.page }} sur {{ page.pagesCount }}</span>
+            {% if page.hasNext %}
+                <a href="{{ path(routeName, routeParams|merge({page: page.page + 1, brand: currentBrand})) }}" rel="next">Suivant &raquo;</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}
