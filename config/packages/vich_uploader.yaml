@@ -11,5 +11,7 @@ vich_uploader:
             # Nom unique garanti (évite les collisions entre fichiers homonymes)
             namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
             inject_on_load: false
-            delete_on_update: true
-            delete_on_remove: true
+            # Les anciens fichiers sont conservés : OrderItem::productImage (snapshot) doit rester
+            # affichable dans l'historique des commandes (voir ADR 0001, décision 4).
+            delete_on_update: false
+            delete_on_remove: false

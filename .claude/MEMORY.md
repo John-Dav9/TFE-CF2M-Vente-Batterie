@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-03** — Branche `feature/07-bundles`. Étape 3 close : bundles installés et configurés au minimum (Vich 3.0, LiipImagine 2.19 en gd/webp, EasyAdmin 5.10, UX Twig/Live Component 3.8, Workflow 7.4 sans workflow défini, fixtures + Foundry en dev). Lints, PHPUnit et `doctrine:fixtures:load` OK. Aucune entité ni contrôleur. Prochaine étape : étape 4 (modèle de données : `architecte` → `dev-symfony` → `migrations` → `verificateur`) ; trancher d'abord la catégorie / type d'instrument.
+- **2026-12-03** — Branche `feature/08-modele-donnees`. Étape 4 close : entités `User` (`app_user`), `Category` (2 niveaux), `Product`, `Order` (`customer_order`), `OrderItem` (snapshot), enum `OrderStatus`, `ShippingAddress`, repositories, factories Foundry ; migration initiale `Version20261203135816` appliquée en dev et en test ; base `app_test` créée par `docker/database/init/01-test-db.sql` ; 44 tests verts. Conception : `docs/architecture/database-schema.md` et ADR 0001. Prochaine étape : étape 5 (données de démo, agent `testeur`).
 
 ## À faire
 
@@ -20,18 +20,28 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Public cible : **passionnés de musique, de batterie et de percussions** (choix reporté depuis le `README.md`) (2026-12-03).
 - Langues : **français** (langue principale) ; traduction ultérieure en **anglais, néerlandais, espagnol** (2026-12-03).
 - Nommage des branches : `feature/NN-description` en minuscules (ex. `feature/06-symfony`) ; exception assumée : `Feature/05docker` conservée telle quelle (2026-12-03).
+- Modèle de données (ADR 0001) : catégories avec sous-catégories, `Category` auto-référencée sur 2 niveaux maximum, clé entière, slug unique, `position` ; un produit se rattache uniquement à une sous-catégorie ; suppressions de catégorie en `RESTRICT` (2026-12-03).
+- Clés : UUIDv7 affecté dans le constructeur (`BINARY(16)`) pour `User`, `Product`, `Order` ; entier auto-incrémenté pour `Category` et `OrderItem` ; tables `customer_order` et `app_user` ; référence lisible `CMD-AAAAMMJJ-XXXXXX` (ADR 0001, 2026-12-03).
+- `OrderItem` immuable (`readOnly: true`, `readonly`, créée par `Order::addProduct()` à l'état `cart` seulement) ; `product_id` en `SET NULL` ; Vich `delete_on_update` / `delete_on_remove` à `false` pour garder les images des snapshots ; désactivation (`isActive`) préférée à la suppression de produit (ADR 0001, 2026-12-03).
+- Statut de commande : `OrderStatus` (enum string) stocké dans `status`, écrit par le workflow via `marking_store: { type: method, property: marking }` (`getMarking()` / `setMarking()` réservés au workflow) ; aucune méthode `setStatus()` ; test d'architecture interdisant `->setMarking(` dans `src/` (ADR 0001, 2026-12-03).
+- Commande : compte obligatoire (`customer` non nul) ; adresse de livraison saisie au checkout et copiée sur `customer_order` (colonnes `shipping_*` nullables + objet valeur `ShippingAddress`), modifiable seulement en `cart`, exigée par une garde du workflow sur `checkout` ; pas de carnet d'adresses ; `User` avec prénom / nom obligatoires ; `Product::brand` texte indexé, sans entité `Brand` (ADR 0001, 2026-12-03).
 - Commandes dans le conteneur : toujours `docker compose exec -u app php ...` (sans `-u app`, exec tourne en root et crée des fichiers appartenant à root) (2026-12-03).
 - `declare(strict_types=1);` : dérogation pour les fichiers régénérés par Flex (`config/bundles.php`, `config/preload.php`, `config/reference.php`) ; obligatoire partout ailleurs (2026-12-03).
 - Recettes Flex `recipes-contrib` non autorisées : la configuration de Vich et Liip est écrite à la main (`config/bundles.php`, `config/packages/`, `config/routes/`) (2026-12-03).
+- Base de test `app_test` : créée par `docker/database/init/01-test-db.sql` (monté dans `/docker-entrypoint-initdb.d`, droits de `app` limités à `app_test`) ; sur un volume déjà initialisé, appliquer le script à la main (2026-12-03).
 
 ## Points ouverts
 
-- Catégorie / type d'instrument dans le modèle de données (exigé par le cahier des charges) : **à définir avant l'étape 4**.
 - `imagick` non installé (PECL incertain sur PHP 8.5) : `gd` avec webp suffit pour LiipImagine ; à réévaluer si besoin.
 - Image Mailpit en `axllent/mailpit:latest` : à épingler sur une version précise (reproductibilité, CI).
 - `composer.json` : `name` / `description` non renseignés (`composer validate` en mode publication) — sans gravité.
-- Base de test `app_test` : droits de l'utilisateur MariaDB `app` non vérifiés ; à traiter avant les premiers tests d'intégration.
 - Recette `symfony/security-csrf` ignorée par Flex (conflit de versions) : à vérifier à l'étape 7 (authentification, CSRF).
 - `config/routes/easyadmin.yaml` charge `easyadmin.routes` sans Dashboard : aucune route exposée pour l'instant, à revérifier à l'étape 11.
 - `public/uploads/products/` ignoré par git : à recréer après un clone (ou ajouter un `.gitkeep` / une création automatique).
 - Miniatures Liip en webp non testées de bout en bout : à valider à l'étape 5 avec les images de démo.
+- Traduction des données (noms / descriptions de catégories et produits en en, nl, es) : stratégie à décider à l'étape Traduction (ADR 0001).
+- Liste des pays livrés (BE, FR, NL, ES…) pour l'adresse de livraison : à fixer à l'étape 9.
+- `Product::initializeStock(int)` (ajoutée par `dev-symfony`) permet de fixer librement le stock (≥ 0) : équivaut à un `setStock`, à confirmer ou restreindre à l'étape 11 (EasyAdmin).
+- Umask du conteneur `php` : certains fichiers écrits par le conteneur sortent en 0666 (cache PHPUnit, `assets/vendor/`) ; correction durable à prévoir (agent `devops`).
+- Dépréciations LiipImagine 2.19 (`FilterExtension`, `FilterTrait`) visibles en prod : à surveiller lors des mises à jour.
+- `docs/devops/docker-setup.md` devra documenter le script d'init de la base de test et la commande manuelle pour un volume existant.
