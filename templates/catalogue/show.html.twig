@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block body %}
+    {% set sub = product.category %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{{ path('app_home') }}">Accueil</a> /
+        <a href="{{ path('app_catalogue') }}">Catalogue</a> /
+        {% if sub.parent %}
+            <a href="{{ path('app_catalogue_category', {slug: sub.parent.slug}) }}">{{ sub.parent.name }}</a> /
+        {% endif %}
+        <a href="{{ path('app_catalogue_category', {slug: sub.slug}) }}">{{ sub.name }}</a> /
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <article class="product-detail">
+        <div class="product-detail-image">
+            {% include '_partials/product_image.html.twig' with {product: product, filter: 'product_detail'} only %}
+        </div>
+        <div class="product-detail-info">
+            <h1>{{ product.name }}</h1>
+            {% if product.brand %}<p class="brand">Marque : {{ product.brand }}</p>{% endif %}
+            <p class="price price-large">{{ product.priceInCents|price }}</p>
+            {% if product.available %}
+                <p class="stock in-stock">En stock ({{ product.stock }} disponible{{ product.stock > 1 ? 's' }})</p>
+            {% else %}
+                <p class="stock out-of-stock">Indisponible</p>
+            {% endif %}
+            {% if product.description %}
+                <div class="description">{{ product.description|nl2br }}</div>
+            {% endif %}
+            {# Emplacement réservé : bouton « Ajouter au panier » (étape 8, composant Live). #}
+            <div class="cart-slot"></div>
+        </div>
+    </article>
+{% endblock %}

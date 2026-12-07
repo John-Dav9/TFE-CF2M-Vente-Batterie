@@ -1,0 +1,13 @@
+<article class="product-card">
+    <a href="{{ path('app_product_show', {id: product.id}) }}" class="product-card-link">
+        {% include '_partials/product_image.html.twig' with {product: product, filter: 'product_thumb'} only %}
+        <h3>{{ product.name }}</h3>
+        {% if product.brand %}<p class="brand">{{ product.brand }}</p>{% endif %}
+        <p class="price">{{ product.priceInCents|price }}</p>
+        {% if product.available %}
+            <p class="stock in-stock">En stock</p>
+        {% else %}
+            <p class="stock out-of-stock">Indisponible</p>
+        {% endif %}
+    </a>
+</article>

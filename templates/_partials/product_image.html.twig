@@ -1,0 +1,5 @@
+{% if product.imageFilename %}
+    <img src="{{ ('uploads/products/' ~ product.imageFilename)|imagine_filter(filter) }}" alt="{{ product.name }}" loading="lazy">
+{% else %}
+    <div class="image-placeholder" role="img" aria-label="Aucune image pour {{ product.name }}">🥁</div>
+{% endif %}
