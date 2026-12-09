@@ -9,6 +9,8 @@
 parameters:
     # Dossier où les fixtures de démo écrivent les images produits (même dossier que le mapping Vich)
     app.demo_images_dir: '%kernel.project_dir%/public/uploads/products'
+    # Expéditeur des emails transactionnels (confirmation de commande)
+    app.mailer_from: 'boutique@rythme-et-frappe.test'
 
 services:
     # default configuration for services in *this* file
@@ -20,6 +22,9 @@ services:
     # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
+
+    # Passerelle de paiement par défaut : simulation interne (remplaçable par Stripe Test Mode)
+    App\Payment\PaymentGatewayInterface: '@App\Payment\FakePaymentGateway'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

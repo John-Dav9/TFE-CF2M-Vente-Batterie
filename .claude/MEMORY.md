@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-09** — Branche `feature/14-commande`. Étape 9 close : workflow `order_process` (ADR 0003), checkout transactionnel `/commande` (pays BE, FR, NL, ES), « Mes commandes » `/compte/commandes`, annulation, `OrderVoter`, `OrderFactory`. 328 tests verts. Prochaine étape : étape 10 (paiement factice, `PaymentGatewayInterface`, subscriber `completed.pay` : stock + email Mailpit ; agents `dev-symfony` → `testeur` → `auditeur-securite`).
+- **2026-12-09** — Branche `feature/15-paiement`. Étape 10 close : passerelle factice (`PaymentGatewayInterface`, `/paiement/simulation/{id}`), paiement atomique sous verrous, subscribers `completed.pay` (stock puis email Mailpit), correctifs d'audit (`markPaidAt` gardé, produit désactivé non payable). 379 tests verts. Prochaine étape : étape 11 (back-office EasyAdmin, agents `admin-crud` / `dev-symfony`).
 
 ## À faire
 
@@ -46,6 +46,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - nginx : en-têtes de sécurité via `docker/nginx/security-headers.conf` (inclus dans `server` ; un `location` qui déclare son propre `add_header` doit refaire l'include) ; `location ^~ /assets/` vers Symfony en dev (2026-12-09).
 - Tests Live : un seul `KernelBrowser` créé en `setUp()` et passé à `createLiveComponent()` (sinon la session est perdue) ; recréer le composant après l'action d'un autre composant (checksum) ; re-`find()` les entités Foundry après reboot du noyau ; PHPUnit 13 : `#[DataProvider]` en attribut, `createStub` sans attente (2026-12-09).
 - Identité visuelle : ambiance **énergique et colorée** (couleurs franches et contrastées, formes arrondies, ton jeune et dynamique) ; refonte dédiée juste après l'étape 8, avant la commande ; CSS écrit à la main (AssetMapper, sans Node ni framework CSS) ; réalisée : variables dans `assets/styles/app.css`, dégradés violet clair (texte blanc ≥ 4,5:1 sur chaque arrêt), polices OFL Fredoka (titres) / Nunito (texte) dans `assets/fonts/`, **aucun emoji** (demande de l'utilisateur, « trop foncé » corrigé), en-tête deux rangées en bureau, sous-menus ciblés par `.main-nav .submenu` (ne jamais styler `.main-nav ul` en bloc) (2026-12-09).
+- Paiement : point d'entrée unique `PaymentService::handleOutcome()` (futur webhook Stripe) ; échec → commande laissée en `pending_payment` (pas de retour au checkout, panier déjà vidé), abandon → `OrderService::cancel()` ; Messenger `sync://` en dev et test, `async` Doctrine en prod (email dans la transaction + worker) ; champ CSRF des POST de simulation et d'annulation : `_token` (id `submit`) (2026-12-09).
+- **Journal** : la session principale ajoute dans `JOURNAL.md`, à la fin de chaque échange significatif (au moins un par étape), une entrée numérotée « Prompt / commande » (texte exact de l'utilisateur) + « Réponse de Claude » (réponse finale résumée), sous le titre de l'étape, selon le modèle en tête du fichier ; à inclure dans le commit de l'étape (oubli des étapes 6 à 10 rattrapé le 2026-12-09) (2026-12-09).
 
 ## Points ouverts
 
@@ -71,5 +73,6 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Contrôle d'en-têtes des requêtes Live (`X-Requested-With`) désactivé en test : vérifié seulement à la main (404) ; à revoir par `auditeur-securite` (avec une éventuelle limitation de débit des actions Live) avant la préproduction.
 - Expiration des commandes `pending_payment` abandonnées (aucune annulation automatique pour l'instant, ADR 0003).
 - Commandes de démo dans les fixtures (après l'étape 10, via les transitions du workflow).
-- Étape 10 : « Simuler Échec » renvoie à la page de la commande / du paiement (le panier est déjà vidé au checkout), « Simuler Abandon » réutilise `OrderService::cancel()` ; la fin du checkout redirigera vers la page de paiement (ADR 0003).
-- Étape 10 : `OrderFactory` (src/Factory) atteint les états par les transitions ; une fois le subscriber `completed.pay` en place, `OrderFactory::createOne(['status' => Paid|Shipped|Refunded])` décrémentera le stock et enverra l'email : adapter les tests concernés.
+- Audit étapes 9–10, avant préproduction : **H1** passerelle factice active partout → la désactiver hors dev/démo (`APP_FAKE_PAYMENT_ENABLED` + `condition` sur les routes, ou `env: ['dev', 'test']`, alias Stripe sous `when@prod`) ; si la préproduction sert de démo, remise à zéro planifiée des données. **M1** limiteurs `checkout` / `payment` + `limit_req` nginx sur `^/_components/` et `^/(commande|paiement)`. **M2** expiration des `pending_payment` (Scheduler → `cancel`, ex. 24 h). **B1** jamais `sync://` en prod, worker `messenger:consume async` (devops). **B3** canal de log `payment` + `audit_trail` en prod. **B4** purge de la file Messenger `failed` (données personnelles).
+- Remboursement (`refund`) : ne remet pas le stock (comportement actuel, à décider si l'expédition / le remboursement simulés sont développés).
+- Commandes de démo dans les fixtures : `OrderFactory` passe par `pay` → stock décrémenté et email envoyé ; prévoir un stock suffisant.

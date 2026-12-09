@@ -67,4 +67,26 @@ final class OrderVoterTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $this->voter(true)->vote($this->jeton($user), new Order($user), ['AUTRE']));
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $this->voter(true)->vote($this->jeton($user), new \stdClass(), [OrderVoter::VIEW]));
     }
+
+    public function testPaiementExigeLeProprietaireEtLaTransitionPay(): void
+    {
+        $user = new User('a@test.local', 'A', 'A');
+        $autre = new User('b@test.local', 'B', 'B');
+        $commande = new Order($user);
+
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->voter(true)->vote($this->jeton($user), $commande, [OrderVoter::PAY]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->voter(false)->vote($this->jeton($user), $commande, [OrderVoter::PAY]), 'Transition « pay » impossible : refus même pour le propriétaire.');
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->voter(true)->vote($this->jeton($autre), $commande, [OrderVoter::PAY]), 'Un autre client ne peut pas payer.');
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->voter(true)->vote(new NullToken(), $commande, [OrderVoter::PAY]), 'Un anonyme ne peut pas payer.');
+    }
+
+    public function testLeVoterInterrogeLaTransitionPay(): void
+    {
+        $user = new User('a@test.local', 'A', 'A');
+        $commande = new Order($user);
+        $workflow = $this->createMock(WorkflowInterface::class);
+        $workflow->expects(self::once())->method('can')->with($commande, 'pay')->willReturn(true);
+
+        (new OrderVoter($workflow))->vote($this->jeton($user), $commande, [OrderVoter::PAY]);
+    }
 }

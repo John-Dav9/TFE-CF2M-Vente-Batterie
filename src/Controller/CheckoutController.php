@@ -8,6 +8,7 @@ use App\Dto\CheckoutAddressData;
 use App\Entity\User;
 use App\Exception\CheckoutException;
 use App\Form\CheckoutAddressType;
+use App\Payment\PaymentGatewayInterface;
 use App\Service\CheckoutService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,7 +20,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class CheckoutController extends AbstractController
 {
-    public function __construct(private readonly CheckoutService $checkout)
+    public function __construct(private readonly CheckoutService $checkout, private readonly PaymentGatewayInterface $paymentGateway)
     {
     }
 
@@ -33,7 +34,8 @@ final class CheckoutController extends AbstractController
             if ($request->isMethod('POST') && null !== ($order = $this->checkout->findJustPlacedOrder($user))) {
                 $this->addFlash('success', sprintf('Votre commande %s est déjà enregistrée.', $order->getReference()));
 
-                return $this->redirectToRoute('app_account_order_show', ['id' => $order->getId()], Response::HTTP_SEE_OTHER);
+                // Double soumission : même destination que la première (la commande, encore en attente, est à payer).
+                return $this->redirect($this->paymentGateway->startPayment($order), Response::HTTP_SEE_OTHER);
             }
 
             $this->addFlash('error', 'Votre panier est vide : ajoutez des articles avant de commander.');
@@ -59,7 +61,7 @@ final class CheckoutController extends AbstractController
 
             $this->addFlash('success', sprintf('Commande %s enregistrée, en attente de paiement.', $order->getReference()));
 
-            return $this->redirectToRoute('app_account_order_show', ['id' => $order->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirect($this->paymentGateway->startPayment($order), Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('checkout/index.html.twig', [

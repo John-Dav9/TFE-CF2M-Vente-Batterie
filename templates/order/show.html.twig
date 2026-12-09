@@ -6,8 +6,10 @@
     <h1>Commande {{ order.reference }}</h1>
     <p>Passée le {{ order.createdAt|date('d/m/Y à H:i') }} · {% include 'order/_status.html.twig' %}</p>
 
-    {% if order.status.value == 'pending_payment' %}
-        <div class="flash" role="status">Paiement disponible prochainement.</div>
+    {% if is_granted('ORDER_PAY', order) %}
+        <p>
+            <a href="{{ path('app_fake_payment', {id: order.id}) }}" class="btn btn--cta">Payer ma commande</a>
+        </p>
     {% endif %}
 
     <table class="cart-table">

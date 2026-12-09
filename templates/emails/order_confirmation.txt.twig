@@ -1,0 +1,21 @@
+{% set address = order.shippingAddress -%}
+Rythme & Frappe
+
+Bonjour {{ order.customer.firstName }}, merci pour votre commande. Votre paiement est bien enregistré.
+
+Référence : {{ order.reference }}
+
+{% for item in order.items -%}
+- {{ item.productName }} : {{ item.quantity }} x {{ item.unitPriceInCents|price }} = {{ item.lineTotalInCents|price }}
+{% endfor %}
+Total payé : {{ order.totalInCents|price }}
+{% if address %}
+Adresse de livraison :
+{{ address.recipient }}
+{{ address.line1 }}
+{% if address.line2 %}{{ address.line2 }}
+{% endif -%}
+{{ address.postalCode }} {{ address.city }}
+{% set country = enum('App\\Enum\\ShippingCountry').tryFrom(address.country) %}{{ country ? country.label : address.country }}
+{% endif %}
+Boutique de démonstration : aucun paiement réel n'a été effectué.

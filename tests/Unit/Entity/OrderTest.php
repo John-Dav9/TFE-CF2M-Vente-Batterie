@@ -101,4 +101,41 @@ final class OrderTest extends TestCase
     {
         self::assertFalse(method_exists(Order::class, 'setStatus'), 'Le statut ne doit changer que par le workflow.');
     }
+
+    /**
+     * @return iterable<string, array{OrderStatus}>
+     */
+    public static function statutsNonPayes(): iterable
+    {
+        yield 'panier' => [OrderStatus::Cart];
+        yield 'en attente de paiement' => [OrderStatus::PendingPayment];
+        yield 'annulée' => [OrderStatus::Cancelled];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('statutsNonPayes')]
+    public function testMarkPaidAtRefuseUneCommandeNonPayee(OrderStatus $statut): void
+    {
+        $commande = $this->creerCommande();
+        $commande->setMarking($statut);
+
+        try {
+            $commande->markPaidAt(new \DateTimeImmutable('2026-12-09 10:00:00'));
+            self::fail('LogicException attendue.');
+        } catch (\LogicException $e) {
+            self::assertStringContainsString($commande->getReference(), $e->getMessage());
+            self::assertStringContainsString($statut->value, $e->getMessage());
+        }
+        self::assertNull($commande->getPaidAt(), 'La date de paiement n\'est pas posée.');
+    }
+
+    public function testMarkPaidAtAccepteUneCommandePayee(): void
+    {
+        $commande = $this->creerCommande();
+        $commande->setMarking(OrderStatus::Paid);
+        $date = new \DateTimeImmutable('2026-12-09 10:00:00');
+
+        $commande->markPaidAt($date);
+
+        self::assertSame($date, $commande->getPaidAt());
+    }
 }
