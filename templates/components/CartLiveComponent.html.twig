@@ -8,8 +8,8 @@
     {% endif %}
 
     {% if cart.empty %}
-        <p>Votre panier est vide.</p>
-        <p><a href="{{ path('app_catalogue') }}">Parcourir le catalogue</a></p>
+        <p class="empty">Votre panier est vide.</p>
+        <p><a class="button" href="{{ path('app_catalogue') }}">Parcourir le catalogue</a></p>
     {% else %}
         <table class="cart-table">
             <thead>
@@ -24,15 +24,15 @@
             <tbody>
                 {% for line in cart.lines %}
                     <tr>
-                        <td><a href="{{ path('app_product_show', {id: line.product.id}) }}">{{ line.product.name }}</a></td>
-                        <td>{{ line.unitPriceInCents|price }}</td>
-                        <td class="cart-qty">
-                            <button type="button" aria-label="Diminuer la quantité" data-action="live#action" data-live-action-param="decrement" data-live-product-id-param="{{ line.product.id }}">−</button>
+                        <td data-label="Produit" class="cart-name"><a href="{{ path('app_product_show', {id: line.product.id}) }}">{{ line.product.name }}</a></td>
+                        <td data-label="Prix unitaire">{{ line.unitPriceInCents|price }}</td>
+                        <td data-label="Quantité"><div class="cart-qty">
+                            <button type="button" class="qty-btn" aria-label="Diminuer la quantité" data-action="live#action" data-live-action-param="decrement" data-live-product-id-param="{{ line.product.id }}">−</button>
                             <span>{{ line.quantity }}</span>
-                            <button type="button" aria-label="Augmenter la quantité" data-action="live#action" data-live-action-param="increment" data-live-product-id-param="{{ line.product.id }}"{{ line.quantity >= line.maxQuantity ? ' disabled' }}>+</button>
-                        </td>
-                        <td>{{ line.lineTotalInCents|price }}</td>
-                        <td><button type="button" data-action="live#action" data-live-action-param="remove" data-live-product-id-param="{{ line.product.id }}">Retirer</button></td>
+                            <button type="button" class="qty-btn" aria-label="Augmenter la quantité" data-action="live#action" data-live-action-param="increment" data-live-product-id-param="{{ line.product.id }}"{{ line.quantity >= line.maxQuantity ? ' disabled' }}>+</button>
+                        </div></td>
+                        <td data-label="Total" class="cart-total">{{ line.lineTotalInCents|price }}</td>
+                        <td class="cart-actions"><button type="button" class="btn btn--ghost" data-action="live#action" data-live-action-param="remove" data-live-product-id-param="{{ line.product.id }}">Retirer</button></td>
                     </tr>
                 {% endfor %}
             </tbody>
@@ -40,7 +40,7 @@
 
         <p class="cart-subtotal">Sous-total ({{ cart.totalQuantity }} article{{ cart.totalQuantity > 1 ? 's' }}) : <strong>{{ cart.subtotalInCents|price }}</strong></p>
         <p>
-            <button type="button" data-action="live#action" data-live-action-param="clear">Vider le panier</button>
+            <button type="button" class="btn btn--ghost" data-action="live#action" data-live-action-param="clear">Vider le panier</button>
         </p>
     {% endif %}
 </div>

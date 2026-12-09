@@ -47,7 +47,7 @@
         {% for product in page.items %}
             {% include '_partials/product_card.html.twig' with {product: product} only %}
         {% else %}
-            <p>Aucun produit ne correspond à votre sélection.</p>
+            <p class="empty">Aucun produit ne correspond à votre sélection.</p>
         {% endfor %}
     </div>
 

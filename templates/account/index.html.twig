@@ -5,14 +5,14 @@
 {% block body %}
     <h1>Mon compte</h1>
 
-    <dl class="account">
+    <dl class="account panel">
         <dt>Nom</dt>
         <dd>{{ app.user.firstName }} {{ app.user.lastName }}</dd>
         <dt>Adresse email</dt>
         <dd>{{ app.user.email }}</dd>
     </dl>
 
-    <section>
+    <section class="panel">
         <h2>Mes commandes</h2>
         {# Historique des commandes : étape 9 #}
         <p>Aucune commande pour le moment.</p>

@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-09** — Branche `feature/12-panier`. Étape 8 close : panier en session (`CartService`, ADR 0002), composants Live `AddToCartButtonComponent` / `CartLiveComponent` / `CartCounterComponent`, page `/panier`. 210 tests verts. Prochaine étape : étape 8 bis (identité visuelle, branche `feature/13-design`), puis étape 9 (commande, branche `feature/14-commande`).
+- **2026-12-09** — Branche `feature/13-design`. Étape 8 bis close : identité visuelle énergique et colorée (palette éclaircie, Fredoka / Nunito auto-hébergées, en-tête deux rangées, menu mobile sans JS, aucun emoji). 210 tests verts. Prochaine étape : étape 9 (commande et workflow `order_process`, branche `feature/14-commande`, agents `architecte` → `dev-symfony` → `testeur`) ; trancher d'abord les pays livrés et la vérification d'email.
 
 ## À faire
 
@@ -41,7 +41,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Tests CSRF : `tests/Functional/CsrfAwareTrait.php` (en-tête `Origin` same-origin + champ `csrf-token`) à réutiliser pour les formulaires suivants (2026-12-09).
 - nginx : en-têtes de sécurité via `docker/nginx/security-headers.conf` (inclus dans `server` ; un `location` qui déclare son propre `add_header` doit refaire l'include) ; `location ^~ /assets/` vers Symfony en dev (2026-12-09).
 - Tests Live : un seul `KernelBrowser` créé en `setUp()` et passé à `createLiveComponent()` (sinon la session est perdue) ; recréer le composant après l'action d'un autre composant (checksum) ; re-`find()` les entités Foundry après reboot du noyau ; PHPUnit 13 : `#[DataProvider]` en attribut, `createStub` sans attente (2026-12-09).
-- Identité visuelle : ambiance **énergique et colorée** (couleurs franches et contrastées, formes arrondies, ton jeune et dynamique) ; refonte dédiée juste après l'étape 8, avant la commande ; CSS écrit à la main (AssetMapper, sans Node ni framework CSS) (2026-12-09).
+- Identité visuelle : ambiance **énergique et colorée** (couleurs franches et contrastées, formes arrondies, ton jeune et dynamique) ; refonte dédiée juste après l'étape 8, avant la commande ; CSS écrit à la main (AssetMapper, sans Node ni framework CSS) ; réalisée : variables dans `assets/styles/app.css`, dégradés violet clair (texte blanc ≥ 4,5:1 sur chaque arrêt), polices OFL Fredoka (titres) / Nunito (texte) dans `assets/fonts/`, **aucun emoji** (demande de l'utilisateur, « trop foncé » corrigé), en-tête deux rangées en bureau, sous-menus ciblés par `.main-nav .submenu` (ne jamais styler `.main-nav ul` en bloc) (2026-12-09).
 
 ## Points ouverts
 

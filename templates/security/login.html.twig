@@ -26,8 +26,8 @@
         {# Jeton CSRF stateless : généré côté navigateur par le contrôleur Stimulus csrf-protection #}
         <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
 
-        <button type="submit">Se connecter</button>
+        <button type="submit" class="btn btn--cta">Se connecter</button>
     </form>
 
-    <p>Pas encore de compte ? <a href="{{ path('app_register') }}">Inscrivez-vous</a>.</p>
+    <p class="form-alt">Pas encore de compte ? <a href="{{ path('app_register') }}">Inscrivez-vous</a>.</p>
 {% endblock %}
