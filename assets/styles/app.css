@@ -527,3 +527,26 @@ img { max-width: 100%; height: auto; display: block; }
     }
     .product-card:hover, .product-card:focus-within, .button:hover, .btn:hover { transform: none; }
 }
+
+/* ==========================================================================
+   13. Commande : récapitulatif, statuts, adresse
+   ========================================================================== */
+.checkout { display: grid; grid-template-columns: 1fr; gap: var(--e5); align-items: start; }
+@media (min-width: 900px) { .checkout { grid-template-columns: 1fr 1fr; } }
+.checkout .panel, .checkout .form { max-width: none; }
+.order-lines { width: 100%; border-collapse: collapse; }
+.order-lines th, .order-lines td { padding: var(--e2) var(--e3); text-align: left; border-bottom: 1px solid var(--bordure); }
+.form select {
+    width: 100%; min-height: var(--cible); padding: .5rem var(--e4); font: inherit; color: var(--encre);
+    background: var(--fond); border: 2px solid var(--bordure); border-radius: var(--rayon-s);
+}
+.form select:hover, .form select:focus { border-color: var(--violet); }
+.status { display: inline-block; padding: .1rem var(--e3); border-radius: var(--rond); font-size: var(--t-s); font-weight: 800; background: var(--violet-pale); color: var(--violet-fonce); }
+.status--pending_payment { background: var(--jaune); color: var(--encre); }
+.status--paid, .status--shipped { background: var(--turquoise-pale); color: #084a42; }
+.status--cancelled, .status--refunded { background: var(--rouge-pale); color: var(--rouge); }
+.address { font-style: normal; }
+.order-list { list-style: none; margin: 0 0 var(--e3); padding: 0; }
+.order-list li { padding: var(--e2) 0; border-bottom: 1px solid var(--bordure); }
+.inline-form { margin-block: var(--e4); }
+.cart-actions-bar { display: flex; flex-wrap: wrap; gap: var(--e3); align-items: center; }

@@ -39,8 +39,9 @@
         </table>
 
         <p class="cart-subtotal">Sous-total ({{ cart.totalQuantity }} article{{ cart.totalQuantity > 1 ? 's' }}) : <strong>{{ cart.subtotalInCents|price }}</strong></p>
-        <p>
+        <p class="cart-actions-bar">
             <button type="button" class="btn btn--ghost" data-action="live#action" data-live-action-param="clear">Vider le panier</button>
+            <a class="btn btn--cta" href="{{ path('app_checkout') }}">Commander</a>
         </p>
     {% endif %}
 </div>

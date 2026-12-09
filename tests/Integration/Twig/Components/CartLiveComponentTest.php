@@ -157,4 +157,26 @@ final class CartLiveComponentTest extends KernelTestCase
         self::assertStringContainsString('Votre panier est vide.', (string) $rendu);
         self::assertStringContainsString("n'est plus disponible", html_entity_decode((string) $rendu));
     }
+
+    public function testLienCommanderPresentSeulementQuandLePanierNEstPasVide(): void
+    {
+        self::assertCount(0, $this->panier()->render()->crawler()->filter('a[href="/commande"]'), 'Pas de lien « Commander » pour un panier vide.');
+
+        $this->ajouter($this->produit(), 1);
+        $lien = $this->panier()->render()->crawler()->filter('a.btn--cta[href="/commande"]');
+
+        self::assertCount(1, $lien);
+        self::assertSame('Commander', trim($lien->text()));
+    }
+
+    public function testLienCommanderDisparaitQuandLePanierEstVide(): void
+    {
+        $produit = $this->produit();
+        $this->ajouter($produit, 1);
+        $panier = $this->panier();
+
+        $panier->call('remove', ['productId' => (string) $produit->getId()]);
+
+        self::assertCount(0, $panier->render()->crawler()->filter('a[href="/commande"]'));
+    }
 }

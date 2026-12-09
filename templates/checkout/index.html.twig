@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Valider ma commande{% endblock %}
+
+{% block body %}
+    <h1>Valider ma commande</h1>
+
+    {% for notice in cart.notices %}
+        <div class="flash flash--error" role="status">{{ notice }}</div>
+    {% endfor %}
+
+    <div class="checkout">
+        <section class="panel" aria-labelledby="recap-title">
+            <h2 id="recap-title">Récapitulatif</h2>
+            <table class="order-lines">
+                <thead>
+                    <tr>
+                        <th scope="col">Produit</th>
+                        <th scope="col">Qté</th>
+                        <th scope="col">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in cart.lines %}
+                        <tr>
+                            <td>{{ line.product.name }}<br><small>{{ line.unitPriceInCents|price }} l'unité</small></td>
+                            <td>{{ line.quantity }}</td>
+                            <td>{{ line.lineTotalInCents|price }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="cart-subtotal">Total ({{ cart.totalQuantity }} article{{ cart.totalQuantity > 1 ? 's' }}) : <strong>{{ cart.subtotalInCents|price }}</strong></p>
+            <p><a class="btn btn--ghost" href="{{ path('app_cart') }}">Modifier mon panier</a></p>
+        </section>
+
+        <section aria-labelledby="address-title">
+            <h2 id="address-title">Adresse de livraison</h2>
+            {{ form_start(form, {attr: {class: 'form', novalidate: 'novalidate'}}) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.recipient) }}
+                {{ form_row(form.line1) }}
+                {{ form_row(form.line2) }}
+                {{ form_row(form.postalCode) }}
+                {{ form_row(form.city) }}
+                {{ form_row(form.country) }}
+                {{ form_row(form.phone) }}
+                {{ form_widget(form.cartFingerprint) }}
+                <button type="submit" class="btn btn--cta">Valider la commande</button>
+            {{ form_end(form) }}
+        </section>
+    </div>
+{% endblock %}
