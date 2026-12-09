@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block body %}
+    <h1>Inscription</h1>
+
+    {% if rate_limit_message is defined %}
+        <p class="flash flash-error" role="alert">{{ rate_limit_message }}</p>
+    {% endif %}
+
+    {{ form_start(form, {attr: {class: 'form'}}) }}
+        {{ form_row(form.email) }}
+        {{ form_row(form.firstName) }}
+        {{ form_row(form.lastName) }}
+        {{ form_row(form.plainPassword.first) }}
+        {{ form_row(form.plainPassword.second) }}
+        {{ form_row(form.agreeTerms) }}
+        <button type="submit">Créer mon compte</button>
+    {{ form_end(form) }}
+
+    <p>Déjà inscrit ? <a href="{{ path('app_login') }}">Connectez-vous</a>.</p>
+{% endblock %}
