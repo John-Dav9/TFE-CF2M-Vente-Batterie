@@ -105,9 +105,9 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Ambiance énergique et colorée : palette, typographie, formes arrondies (variables CSS).
-- [ ] En-tête et menu, cartes produits, fiche produit, panier, formulaires, pied de page, version mobile.
-- [ ] CSS écrit à la main (AssetMapper, sans Node ni framework CSS), accessibilité (contrastes, focus visibles).
+- [x] Ambiance énergique et colorée : palette, typographie, formes arrondies (variables CSS).
+- [x] En-tête et menu, cartes produits, fiche produit, panier, formulaires, pied de page, version mobile.
+- [x] CSS écrit à la main (AssetMapper, sans Node ni framework CSS), accessibilité (contrastes, focus visibles).
 
 ## Étape 9 — Commande et workflow `order_process`
 
