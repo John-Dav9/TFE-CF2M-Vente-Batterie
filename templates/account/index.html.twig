@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte{% endblock %}
+
+{% block body %}
+    <h1>Mon compte</h1>
+
+    <dl class="account">
+        <dt>Nom</dt>
+        <dd>{{ app.user.firstName }} {{ app.user.lastName }}</dd>
+        <dt>Adresse email</dt>
+        <dd>{{ app.user.email }}</dd>
+    </dl>
+
+    <section>
+        <h2>Mes commandes</h2>
+        {# Historique des commandes : étape 9 #}
+        <p>Aucune commande pour le moment.</p>
+    </section>
+{% endblock %}

@@ -1,0 +1,15 @@
+framework:
+    rate_limiter:
+        # Inscriptions : 5 soumissions par heure et par adresse IP
+        registration:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 hour'
+
+when@test:
+    framework:
+        rate_limiter:
+            registration:
+                policy: 'sliding_window'
+                limit: 1000
+                interval: '1 hour'

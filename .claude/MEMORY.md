@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-07** — Branche `feature/10-catalogue`. Étape 6 close : catalogue public (accueil `/`, `/catalogue`, `/catalogue/{slug}`, `/produit/{uuid}`), pagination 12 par page, filtre par marque, menu des catégories (composant Twig `CategoryMenu`), filtre `|price`. 109 tests verts. Prochaine étape : étape 7 (authentification, agents `dev-symfony` → `auditeur-securite`).
+- **2026-12-09** — Branche `feature/11-authentification`. Étape 7 close : connexion `/connexion`, déconnexion `POST /deconnexion`, inscription `/inscription`, `/compte` ; correctifs d'audit (limiteur d'inscription, unicité email, verrou, en-têtes nginx) ; assets AssetMapper servis via Symfony (404 corrigé). 150 tests verts. Prochaine étape : étape 8 (panier Symfony UX Live, agents `architecte` si besoin → `dev-symfony` → `testeur`).
 
 ## À faire
 
@@ -32,15 +32,17 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Données de démo : stories Foundry déterministes dans `src/Story/` (`AppStory` → `CatalogStory`, `UserStory`), images générées avec GD au chargement (aucune image téléchargée ni versionnée), `AppFixtures` réduite à l'appel de `AppStory` ; comptes `admin@demo.test` (ROLE_ADMIN) et clients `claire|thomas|amina@demo.test`, mot de passe factice `demo1234` (2026-12-07).
 - Purge des fixtures : purger dev/test suspendant `FOREIGN_KEY_CHECKS` (décoration du purger du bundle) à cause de la FK auto-référencée `category.parent_id` ; `--purge-with-truncate` inutilisable (2026-12-07).
 - Miniatures : nginx `location ^~ /media/cache/` vers Symfony ; WebP natif Liip (`webp.generate: true`, pas de `format` dans les filter sets) ; dans Twig : `('uploads/products/' ~ imageFilename)|imagine_filter('product_thumb')` (2026-12-07).
-- Fin de chaque étape : la session principale fournit toujours, en plus du message de commit, le bloc complet de commandes pour mettre en ligne et tout synchroniser (commit, push, pull request, mise à jour de `main` après fusion, nettoyage des branches, nouvelle branche, synchronisation de l'environnement Docker) (2026-12-07).
+- Fin de chaque étape : la session principale fournit toujours, en plus du message de commit, le bloc complet de commandes pour mettre en ligne et tout synchroniser (commit, push, pull request, mise à jour de `main` après fusion, nettoyage des branches, nouvelle branche, synchronisation de l'environnement Docker)) ; **ne jamais supprimer la branche distante avant la fusion** (sa suppression ferme la PR sans fusion, incident PR #6 du 2026-12-07) : fusionner d'abord (`gh pr merge --merge --delete-branch` ou sur GitHub), vérifier `gh pr view --json state` = `MERGED`, puis seulement mettre à jour `main` et nettoyer (2026-12-07).
 - Catalogue : routes `app_home`, `app_catalogue`, `app_catalogue_category`, `app_product_show` ; pagination sans dépendance (`Doctrine Paginator` → `App\Catalogue\ProductPage`) ; paramètres de requête invalides (DTO `CatalogueQuery`) → 400 ; produit inactif → 404 ; nom affiché du site : « Rythme & Frappe » (2026-12-07).
+- Authentification : provider entité `email` ; `form_login` + CSRF stateless (`authenticate`), logout POST + CSRF (`logout`) ; `remember_me` 1 semaine ; `login_throttling` 5 / 15 min avec `symfony/lock` (`LOCK_DSN=flock`) ; limiteur `registration` 5 / heure / IP (1000 en test) → 429 ; `ROLE_ADMIN` → `ROLE_USER` ; `access_control` + `#[IsGranted]` en défense en profondeur ; mot de passe 12–4096 + `PasswordStrength` medium, pas de `NotCompromisedPassword` (appel externe) ; `default_locale: fr` (2026-12-09).
+- Tests CSRF : `tests/Functional/CsrfAwareTrait.php` (en-tête `Origin` same-origin + champ `csrf-token`) à réutiliser pour les formulaires suivants (2026-12-09).
+- nginx : en-têtes de sécurité via `docker/nginx/security-headers.conf` (inclus dans `server` ; un `location` qui déclare son propre `add_header` doit refaire l'include) ; `location ^~ /assets/` vers Symfony en dev (2026-12-09).
 
 ## Points ouverts
 
 - `imagick` non installé (PECL incertain sur PHP 8.5) : `gd` avec webp suffit pour LiipImagine ; à réévaluer si besoin.
 - Image Mailpit en `axllent/mailpit:latest` : à épingler sur une version précise (reproductibilité, CI).
 - `composer.json` : `name` / `description` non renseignés (`composer validate` en mode publication) — sans gravité.
-- Recette `symfony/security-csrf` ignorée par Flex (conflit de versions) : à vérifier à l'étape 7 (authentification, CSRF).
 - `config/routes/easyadmin.yaml` charge `easyadmin.routes` sans Dashboard : aucune route exposée pour l'instant, à revérifier à l'étape 11.
 - Traduction des données (noms / descriptions de catégories et produits en en, nl, es) : stratégie à décider à l'étape Traduction (ADR 0001).
 - Liste des pays livrés (BE, FR, NL, ES…) pour l'adresse de livraison : à fixer à l'étape 9.
@@ -50,3 +52,10 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - `docs/devops/docker-setup.md` devra documenter le script d'init de la base de test et la commande manuelle pour un volume existant.
 - Redirection Liip dépendante de l'en-tête `Accept` : vérifier / ajouter `Vary: Accept` si un cache partagé (CDN, proxy) est placé devant (préproduction).
 - `CatalogueController::show()` teste `isActive()` lui-même (petite exception aux contrôleurs maigres) : envisager un `MapEntity(expr: ...)` ou une méthode de repository `findActive()` si d'autres règles de visibilité apparaissent.
+- Avant le checkout (étape 9) : vérification d'email (`isVerified` exigé au checkout, ex. `symfonycasts/verify-email-bundle`) — audit B3.
+- Avant la préproduction (étape 13), bloquants de l'audit : P1 `trusted_proxies` / `trusted_headers` ; P2 `APP_ENV=prod`, `APP_DEBUG=0`, `--no-dev` (le profiler stocke les mots de passe) ; P3 jamais de fixtures (`admin@demo.test` public) ; P4 `trusted_hosts`, `server_name`, HSTS, CSP. Lier MariaDB / phpMyAdmin / Mailpit à `127.0.0.1` si réseau partagé.
+- Réinitialisation de mot de passe (`symfonycasts/reset-password-bundle`) et pages CGU / confidentialité (case `agreeTerms` sans lien) : avant la préproduction.
+- Étape 11 : ajouter les tests 403 / redirection de connexion sur `/admin` (aujourd'hui 404, aucune route) et `#[IsGranted('ROLE_ADMIN')]` sur le Dashboard.
+- Préfixe de langue (étape Traduction) : réécrire les motifs `access_control` (`^/compte`, `^/admin`).
+- Énumération de comptes (« existe déjà » à l'inscription, délai de réponse du login) acceptée pour la démo, atténuée par les limiteurs.
+- Base `app_test` partagée : ne jamais lancer deux suites PHPUnit en parallèle (agents simultanés) ; si elle est corrompue (« Unknown database », « Table already exists ») : `doctrine:database:drop --force --if-exists`, `doctrine:database:create`, `doctrine:migrations:migrate -n`, tous en `--env=test`.

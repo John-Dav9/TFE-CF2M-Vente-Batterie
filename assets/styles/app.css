@@ -97,3 +97,34 @@ h1 { margin-top: 0; }
 @media (max-width: 600px) {
     .submenu { position: static; border: 0; padding: 0 0 0 .75rem !important; display: flex; }
 }
+
+/* Navigation du compte (authentification) */
+.account-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-left: auto; }
+.account-nav a { text-decoration: none; color: var(--couleur-texte); }
+.account-nav a:hover { color: var(--couleur-principale); }
+.account-nav__user { color: var(--couleur-douce); }
+.account-nav__logout { margin: 0; }
+.account-nav__logout button {
+    background: none; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon);
+    padding: .25rem .75rem; cursor: pointer; font: inherit; color: var(--couleur-texte);
+}
+.account-nav__logout button:hover { border-color: var(--couleur-principale); color: var(--couleur-principale); }
+
+/* Messages flash */
+.flash {
+    margin-bottom: 1rem; padding: .75rem 1rem; border-radius: var(--rayon);
+    background: #fff; border: 1px solid var(--couleur-bordure); border-left: 4px solid #457b9d;
+}
+.flash--success { border-left-color: #1b7a3a; }
+.flash--error, .flash--danger { border-left-color: var(--couleur-principale); }
+
+/* Formulaires (connexion, inscription, compte) */
+.form { max-width: 420px; background: #fff; padding: 1rem; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); }
+.form__row, .form > div { margin-bottom: 1rem; }
+.form label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.form__row--check label, .form input[type="checkbox"] + label { display: inline; font-weight: normal; }
+.form input[type="email"], .form input[type="text"], .form input[type="password"] {
+    width: 100%; padding: .5rem; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); font: inherit;
+}
+.form ul { color: var(--couleur-principale); padding-left: 1rem; margin: .25rem 0 0; }
+.form .help-text, .form small { color: var(--couleur-douce); }
