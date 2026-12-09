@@ -97,9 +97,17 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agents :** `architecte` (si besoin) → `dev-symfony` → `testeur`
 
-- [ ] `App\Service\CartService` (session, paires `[productUuid => quantity]`).
-- [ ] `AddToCartButtonComponent` et `CartLiveComponent` (`#[AsLiveComponent]`), **aucun `fetch()` manuel**.
-- [ ] Tests unitaires du `CartService`.
+- [x] `App\Service\CartService` (session, paires `[productUuid => quantity]`).
+- [x] `AddToCartButtonComponent` et `CartLiveComponent` (`#[AsLiveComponent]`), **aucun `fetch()` manuel**.
+- [x] Tests unitaires du `CartService`.
+
+## Étape 8 bis — Identité visuelle
+
+**Agent :** `dev-symfony` (Sonnet)
+
+- [ ] Ambiance énergique et colorée : palette, typographie, formes arrondies (variables CSS).
+- [ ] En-tête et menu, cartes produits, fiche produit, panier, formulaires, pied de page, version mobile.
+- [ ] CSS écrit à la main (AssetMapper, sans Node ni framework CSS), accessibilité (contrastes, focus visibles).
 
 ## Étape 9 — Commande et workflow `order_process`
 
