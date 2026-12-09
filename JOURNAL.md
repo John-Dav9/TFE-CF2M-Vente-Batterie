@@ -361,3 +361,253 @@ feat: données de démo (catalogue batterie et percussions, utilisateurs, images
 ```
 
 ---
+
+## Étape 6 — Catalogue (front public)
+
+### 13. Lancement de l'étape 6
+
+**Prompt / commande**
+
+> prochaine etape
+
+**Réponse de Claude**
+
+Étape 6 (catalogue public) confiée à `dev-symfony`, puis `testeur` et `verificateur` (verdict **OK**, 109 tests).
+
+- **Pages :** accueil `/` (derniers produits), `/catalogue` et `/catalogue/{slug}` (12 produits par page, filtre par marque, fil d'Ariane ; une catégorie racine inclut ses sous-catégories), fiche `/produit/{uuid}` (404 si inactif).
+- **Mise en page :** gabarit de base « Rythme & Frappe », menu des catégories (composant Twig), filtre `|price` (« 19,99 € »), visuel de remplacement sans image.
+- **Choix à valider :** paramètres invalides (`?page=0`, marque trop longue) → 400 ; contrôle « produit inactif » dans le contrôleur (petite entorse aux contrôleurs maigres, notée en point ouvert).
+
+Message de commit proposé :
+
+```
+feat: catalogue public (accueil, liste paginée avec filtre par marque, fiche produit, menu des catégories, filtre de prix)
+```
+
+---
+
+## Étape 7 — Authentification
+
+### 14. Lancement de l'étape 7 et PR #6 fermée sans fusion
+
+**Prompt / commande**
+
+> c'est bon la suivante
+
+**Réponse de Claude**
+
+Étape 7 mise en pause : l'étape 6 n'avait jamais été fusionnée. La PR #6 avait été fermée sans fusion (branche distante supprimée avant la fusion) et la branche locale effacée ; le commit `d083f79` restait récupérable. Procédure donnée : recréer la branche depuis ce commit, republier et fusionner la PR, puis remettre le travail de l'étape 7 par-dessus `main` (`git stash`). Règle ajoutée : ne jamais supprimer la branche distante avant la fusion.
+
+---
+
+### 15. Reprise de l'étape 7 après récupération
+
+**Prompt / commande**
+
+> (sortie du terminal : conflits du `git stash pop` résolus, stash supprimé)
+
+**Réponse de Claude**
+
+Conflits bien résolus, étape 6 fusionnée (PR #7). Redirections pointées sur `app_home`. `testeur` et `auditeur-securite` lancés en parallèle.
+
+- **Audit :** 0 critique, 0 haute en dev. Corrigés tout de suite : limitation de l'inscription (5/heure/IP → 429), course sur l'unicité de l'email, `#[IsGranted]` sur `/compte`, verrou du throttling (`symfony/lock`), en-têtes de sécurité nginx.
+- **Bug trouvé par `devops` :** le CSS et le JavaScript AssetMapper renvoyaient 404 depuis l'étape 6 (règle nginx des fichiers statiques) ; corrigé.
+- Points de préproduction notés (proxys de confiance, mode prod, comptes de démo, hôtes de confiance).
+
+---
+
+### 16. Fin de l'étape 7
+
+**Prompt / commande**
+
+> c'est fait ???
+
+**Réponse de Claude**
+
+Étape 7 prête : 150 tests verts. `verificateur` avait rendu ÉCHEC à cause de deux lancements PHPUnit simultanés sur la base de test (lancés par erreur par la session principale) ; base recréée et suite relancée seule deux fois : OK. Règle ajoutée : jamais deux suites de tests en parallèle.
+
+Message de commit proposé :
+
+```
+feat: authentification (connexion, inscription, déconnexion, mon compte, CSRF stateless, limitation des tentatives) et durcissement nginx
+```
+
+---
+
+## Étape 8 — Panier (Symfony UX Live)
+
+### 17. Lancement de l'étape 8
+
+**Prompt / commande**
+
+> c'est bon la suivante, j'ai deja créé la branche
+
+**Réponse de Claude**
+
+`architecte` a rédigé l'ADR 0002, puis `dev-symfony`, `testeur` et `verificateur` (verdict **OK**, 210 tests).
+
+- **Panier en session** (`[uuid => quantité]`), visiteur anonyme autorisé, conservé à la connexion, perdu à la déconnexion ; 10 exemplaires maximum par produit (et jamais plus que le stock), 30 lignes.
+- **Composants Live :** bouton « Ajouter au panier » (fiche produit), page `/panier` (−, +, retirer, vider, sous-total), compteur dans l'en-tête ; aucun `fetch()` manuel.
+- **Sécurité :** aucun prix envoyé par le navigateur ; actions Live refusées sans l'en-tête `X-Requested-With`.
+
+Message de commit proposé :
+
+```
+feat: panier en session (CartService) et composants Live (ajout, compteur d'en-tête, page panier)
+```
+
+---
+
+## Étape 8 bis — Identité visuelle
+
+### 18. Le style
+
+**Prompt / commande**
+
+> il faut avouer que le style est pourri hein
+
+**Réponse de Claude**
+
+Constat partagé : CSS de dépannage écrit au fil des étapes, sans identité visuelle. Proposition d'une étape dédiée. Choix de l'utilisateur : ambiance **énergique et colorée**, refonte **tout de suite** (branche `feature/13-design`).
+
+---
+
+### 19. Refonte visuelle
+
+**Prompt / commande**
+
+> je suis sur la branche design
+
+**Réponse de Claude**
+
+Refonte par `dev-symfony` : palette violet / orange / jaune / turquoise (contrastes WCAG AA), polices Fredoka et Nunito auto-hébergées, en-tête en dégradé, menu mobile sans JavaScript, bannière d'accueil, cartes produits, fiche en deux colonnes, panier en cartes sur mobile.
+
+---
+
+### 20. Bug des sous-menus
+
+**Prompt / commande**
+
+> (capture d'écran : tous les sous-menus ouverts en même temps)
+
+**Réponse de Claude**
+
+Bug confirmé : la règle `.main-nav ul` l'emportait sur `.submenu`, si bien que tous les sous-menus restaient ouverts. Corrigé : sous-menus visibles seulement au survol ou au focus, en-tête sur deux rangées en bureau.
+
+---
+
+### 21. Couleurs et emojis
+
+**Prompt / commande**
+
+> les couleurs son bonnes mais trop foncés, enleve aussi les emojis
+
+**Réponse de Claude**
+
+Dégradés éclaircis (texte blanc toujours lisible, contraste d'au moins 4,6:1) ; tous les emojis retirés (logo, pied de page, bannière, image de remplacement devenue « Image à venir », icône d'onglet remplacée par un rond SVG).
+
+---
+
+### 22. Validation de l'identité visuelle
+
+**Prompt / commande**
+
+> c'est bon, lance le verificateur
+
+**Réponse de Claude**
+
+`verificateur` : **OK** (210 tests, polices et feuille de style servies, aucun emoji).
+
+Message de commit proposé :
+
+```
+feat: identité visuelle énergique et colorée (palette éclaircie, polices Fredoka/Nunito auto-hébergées, en-tête, bannière, cartes, panier, formulaires)
+```
+
+---
+
+### 23. Pousser et continuer
+
+**Prompt / commande**
+
+> on peut push deja ce qu'on a et on continue
+
+**Réponse de Claude**
+
+Claude ne pousse pas lui-même (règle du projet) : bloc de commandes fourni. Choix par défaut proposés pour l'étape 9 : pays livrés Belgique, France, Pays-Bas, Espagne ; vérification de l'email reportée.
+
+---
+
+## Étape 9 — Commande et workflow `order_process`
+
+### 24. Lancement de l'étape 9
+
+**Prompt / commande**
+
+> feature 14 switché avec succès
+
+**Réponse de Claude**
+
+`architecte` a rédigé l'ADR 0003, puis `dev-symfony`, `testeur` et `verificateur` (verdict **OK**, 328 tests).
+
+- **Workflow** `order_process` : `checkout`, `pay`, `ship`, `cancel`, `refund` ; `checkout` refusé sans article, sans adresse, avec un pays non livré ou un total nul.
+- **Commande** créée d'un bloc dans une transaction (nom, image et prix figés), panier vidé ensuite ; panier modifié entre-temps détecté par une empreinte ; double soumission → une seule commande.
+- **Pages :** `/commande` (connexion obligatoire), « Mes commandes » dans `/compte`, annulation d'une commande non payée ; commande d'un autre client → 404.
+- **Bug corrigé :** recherche des commandes par client (UUID mal transmis en binaire).
+
+Message de commit proposé :
+
+```
+feat: commande et workflow order_process (checkout avec adresse, annulation, mes commandes, voter, garde de transition)
+```
+
+---
+
+## Étape 10 — Paiement factice
+
+### 25. Lancement de l'étape 10
+
+**Prompt / commande**
+
+> feature 15 ok
+
+**Réponse de Claude**
+
+Conception par la session principale, puis `dev-symfony`, `testeur`, `auditeur-securite`, correctifs et `verificateur`.
+
+- **Passerelle :** `PaymentGatewayInterface` + implémentation factice ; page `/paiement/simulation/{commande}` avec Succès (`pay`), Échec (commande laissée en attente, nouvel essai possible), Abandon (`cancel`).
+- **Paiement atomique :** commande et produits verrouillés, stock et disponibilité revérifiés ; un double clic ne décrémente qu'une fois.
+- **À `completed.pay` :** baisse du stock puis email de confirmation (visible dans Mailpit en dev).
+- **Audit :** 0 critique. Corrigés : `markPaidAt()` réservé aux commandes payées, produit désactivé non payable. Bloquant avant préproduction : la page de paiement simulé est active partout (à désactiver hors démo), ainsi que la limitation de débit et l'expiration des commandes en attente.
+
+---
+
+### 26. Fin de l'étape 10
+
+**Prompt / commande**
+
+> ok
+
+**Réponse de Claude**
+
+`verificateur` : ÉCHEC sur un seul critère mal fixé par la session principale (un anonyme sur un UUID de commande inexistant recevait 404 au lieu d'être renvoyé vers la connexion). Règle `^/paiement` ajoutée à `access_control`, revérifiée : redirection vers `/connexion`, 379 tests verts.
+
+Message de commit proposé :
+
+```
+feat: paiement factice (PaymentGatewayInterface, simulation succès/échec/abandon, paiement atomique, stock et email de confirmation via completed.pay)
+```
+
+---
+
+### 27. Mise à jour du journal
+
+**Prompt / commande**
+
+> tu ne fais olus de mise a jour de journal.md depuis la feature 12 pourquoi ??
+
+**Réponse de Claude**
+
+Le journal s'arrêtait en réalité à l'étape 5 : la règle de mise à jour n'était écrite ni dans `CLAUDE.md` ni dans `.claude/MEMORY.md`, donc perdue après le `/clear` de début de session. Échanges des étapes 6 à 10 rattrapés (résumés) ; règle ajoutée dans `.claude/MEMORY.md`.
+
+---

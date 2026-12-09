@@ -550,3 +550,25 @@ img { max-width: 100%; height: auto; display: block; }
 .order-list li { padding: var(--e2) 0; border-bottom: 1px solid var(--bordure); }
 .inline-form { margin-block: var(--e4); }
 .cart-actions-bar { display: flex; flex-wrap: wrap; gap: var(--e3); align-items: center; }
+
+/* ==========================================================================
+   13. Passerelle de paiement simulée
+   ========================================================================== */
+.gateway {
+    max-width: 480px; margin: var(--e5) auto; padding: var(--e5); text-align: center;
+    background: var(--surface); border-radius: var(--rayon-l); box-shadow: var(--ombre-l); border-top: 6px solid var(--turquoise);
+}
+.gateway__banner {
+    margin: 0 0 var(--e4); padding: var(--e2) var(--e3); background: var(--violet-pale); color: var(--violet-nuit);
+    border-radius: var(--rayon-s); font-weight: 800; font-size: var(--t-s);
+}
+.gateway__title { margin: 0; font-size: var(--t-l); }
+.gateway__ref { margin: var(--e1) 0 0; color: var(--texte-doux); }
+.gateway__amount { margin: var(--e3) 0 var(--e5); font: 700 var(--t-xl)/1.1 var(--police-titre); color: var(--encre); }
+.gateway__actions { display: grid; gap: var(--e3); }
+.gateway__btn { width: 100%; }
+.gateway__btn--success { background: var(--turquoise); }
+.gateway__btn--success:hover { background: #084a42; }
+.gateway__btn--failure { background: var(--rouge); }
+.gateway__btn--failure:hover { background: #701f06; }
+.gateway__back { margin: var(--e5) 0 0; }

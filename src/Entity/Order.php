@@ -221,6 +221,10 @@ class Order
 
     public function markPaidAt(\DateTimeImmutable $paidAt): void
     {
+        if (OrderStatus::Paid !== $this->status) {
+            throw new \LogicException(\sprintf('Impossible de dater le paiement : la commande %s n\'est pas payée (statut « %s »).', $this->reference, $this->status->value));
+        }
+
         $this->paidAt = $paidAt;
     }
 

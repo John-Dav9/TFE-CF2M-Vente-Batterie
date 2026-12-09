@@ -114,7 +114,7 @@ final class CheckoutControllerTest extends WebTestCase
         self::assertSelectorTextNotContains('select[name="checkout_address[country]"]', 'Allemagne');
     }
 
-    public function testCommandePasseeRedirigeVersLeDetailAvecMessageFlash(): void
+    public function testCommandePasseeRedirigeVersLaPageDePaiementSimule(): void
     {
         $user = $this->connecter();
         $this->ajouterAuPanier($this->produit('Ride Zildjian K', 1999), 3);
@@ -127,11 +127,12 @@ final class CheckoutControllerTest extends WebTestCase
         self::assertNotNull($commande, 'Une commande est créée.');
         self::assertSame(OrderStatus::PendingPayment, $commande->getStatus());
         self::assertSame(5997, $commande->getTotalInCents());
-        self::assertResponseRedirects('/compte/commandes/'.$commande->getId(), 303);
+        self::assertResponseRedirects('/paiement/simulation/'.$commande->getId(), 303);
 
         $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.flash', 'enregistrée, en attente de paiement');
-        self::assertSelectorTextContains('h1', $commande->getReference());
+        self::assertSelectorTextContains('main', $commande->getReference());
         self::assertSelectorTextContains('main', '59,97');
 
         $this->client->request('GET', '/panier');
@@ -222,7 +223,8 @@ final class CheckoutControllerTest extends WebTestCase
         $this->soumettre($page); // même formulaire renvoyé (double clic)
 
         self::assertSame(1, $this->nombreDeCommandes(), 'Une seule commande malgré la double soumission.');
-        self::assertResponseRedirects($premiere, 303, 'La seconde soumission renvoie vers la commande déjà enregistrée.');
+        self::assertStringContainsString('/paiement/simulation/', (string) $premiere, 'La première soumission mène à la page de paiement.');
+        self::assertResponseRedirects($premiere, 303, 'La seconde soumission renvoie vers la même page de paiement.');
         $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'est déjà enregistrée');
         self::assertNotNull($user);

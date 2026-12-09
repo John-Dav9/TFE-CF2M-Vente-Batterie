@@ -38,4 +38,14 @@ final class OrderStatusMutationTest extends TestCase
     {
         self::assertSame([], $this->fichiersContenant('setStatus('), 'setStatus() est interdit : utiliser le workflow.');
     }
+
+    public function testMarkPaidAtSeulementDepuisLeSubscriberDeStock(): void
+    {
+        $fautifs = array_values(array_filter(
+            $this->fichiersContenant('->markPaidAt('),
+            static fn (string $chemin): bool => 'EventSubscriber/OrderPaidStockSubscriber.php' !== str_replace('\\', '/', $chemin),
+        ));
+
+        self::assertSame([], $fautifs, 'markPaidAt() est réservé à OrderPaidStockSubscriber (événement completed.pay).');
+    }
 }

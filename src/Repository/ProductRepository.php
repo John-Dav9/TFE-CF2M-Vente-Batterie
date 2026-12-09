@@ -8,7 +8,9 @@ use App\Catalogue\ProductPage;
 use App\Entity\Category;
 use App\Entity\Product;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\LockMode;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
@@ -128,5 +130,29 @@ class ProductRepository extends ServiceEntityRepository
             ->getSingleColumnResult();
 
         return array_values($rows);
+    }
+
+    /**
+     * Produits verrouillés en écriture (SELECT ... FOR UPDATE) et relus en base, sans filtre d'activité.
+     * À appeler dans une transaction.
+     *
+     * @param list<Uuid> $uuids
+     *
+     * @return list<Product>
+     */
+    public function findLockedByIds(array $uuids): array
+    {
+        if ([] === $uuids) {
+            return [];
+        }
+
+        return array_values($this->createQueryBuilder('p')
+            ->where('p.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (Uuid $id): string => $id->toBinary(), $uuids), ArrayParameterType::BINARY)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            // Le stock des entités déjà chargées est écrasé par la valeur lue sous verrou.
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getResult());
     }
 }

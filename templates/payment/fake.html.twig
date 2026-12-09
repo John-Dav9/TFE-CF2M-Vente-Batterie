@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement de la commande {{ order.reference }}{% endblock %}
+
+{% block body %}
+    <section class="gateway" aria-labelledby="gateway-title">
+        <p class="gateway__banner" role="note">Mode simulation : aucun paiement réel</p>
+        <h1 id="gateway-title" class="gateway__title">Paiement sécurisé</h1>
+        <p class="gateway__ref">Commande {{ order.reference }}</p>
+        <p class="gateway__amount">{{ order.totalInCents|price }}</p>
+
+        <form method="post" class="gateway__actions">
+            <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+            <button type="submit" formaction="{{ path('app_fake_payment_submit', {id: order.id, issue: 'succes'}) }}" class="btn gateway__btn gateway__btn--success">Simuler succès</button>
+            <button type="submit" formaction="{{ path('app_fake_payment_submit', {id: order.id, issue: 'echec'}) }}" class="btn gateway__btn gateway__btn--failure">Simuler échec / fonds insuffisants</button>
+            <button type="submit" formaction="{{ path('app_fake_payment_submit', {id: order.id, issue: 'abandon'}) }}" class="btn btn--ghost gateway__btn">Simuler abandon</button>
+        </form>
+
+        <p class="gateway__back"><a href="{{ path('app_account_order_show', {id: order.id}) }}">Retour à la commande</a></p>
+    </section>
+{% endblock %}
