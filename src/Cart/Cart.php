@@ -33,4 +33,18 @@ final readonly class Cart
     {
         return [] === $this->lines;
     }
+
+    /**
+     * Empreinte du contenu (produit, quantité, prix unitaire) : change dès qu'une ligne évolue.
+     */
+    public function fingerprint(): string
+    {
+        $parts = array_map(
+            static fn (CartLine $line): string => sprintf('%s:%d:%d', $line->product->getId()->toRfc4122(), $line->quantity, $line->unitPriceInCents),
+            $this->lines,
+        );
+        sort($parts);
+
+        return hash('sha256', implode('|', $parts));
+    }
 }

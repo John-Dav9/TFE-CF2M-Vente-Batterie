@@ -14,7 +14,18 @@
 
     <section class="panel">
         <h2>Mes commandes</h2>
-        {# Historique des commandes : étape 9 #}
-        <p>Aucune commande pour le moment.</p>
+        {% if recent_orders is empty %}
+            <p>Aucune commande pour le moment.</p>
+        {% else %}
+            <ul class="order-list">
+                {% for order in recent_orders %}
+                    <li>
+                        <a href="{{ path('app_account_order_show', {id: order.id}) }}">{{ order.reference }}</a>
+                        · {{ order.createdAt|date('d/m/Y') }} · {% include 'order/_status.html.twig' %} · {{ order.totalInCents|price }}
+                    </li>
+                {% endfor %}
+            </ul>
+            <p><a href="{{ path('app_account_orders') }}">Voir toutes mes commandes</a></p>
+        {% endif %}
     </section>
 {% endblock %}

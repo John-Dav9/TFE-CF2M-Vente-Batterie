@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Exception;
+
+/**
+ * Validation de commande impossible ; le message, en français, est affichable tel quel.
+ */
+final class CheckoutException extends \DomainException
+{
+    public const EMPTY_CART = 'empty_cart';
+    public const CART_CHANGED = 'cart_changed';
+    public const BLOCKED = 'blocked';
+
+    private function __construct(string $message, private readonly string $reason)
+    {
+        parent::__construct($message);
+    }
+
+    public static function emptyCart(): self
+    {
+        return new self('Votre panier est vide.', self::EMPTY_CART);
+    }
+
+    public static function cartChanged(): self
+    {
+        return new self('Votre panier a changé (prix, quantités ou disponibilité) : vérifiez le récapitulatif avant de valider.', self::CART_CHANGED);
+    }
+
+    public static function blocked(string $message): self
+    {
+        return new self($message, self::BLOCKED);
+    }
+
+    public function getReason(): string
+    {
+        return $this->reason;
+    }
+}
