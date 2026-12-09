@@ -30,8 +30,9 @@
             {% if product.description %}
                 <div class="description">{{ product.description|nl2br }}</div>
             {% endif %}
-            {# Emplacement réservé : bouton « Ajouter au panier » (étape 8, composant Live). #}
-            <div class="cart-slot"></div>
+            <div class="cart-slot">
+                <twig:AddToCartButtonComponent :product="product" />
+            </div>
         </div>
     </article>
 {% endblock %}

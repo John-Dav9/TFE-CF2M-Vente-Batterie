@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-09** — Branche `feature/11-authentification`. Étape 7 close : connexion `/connexion`, déconnexion `POST /deconnexion`, inscription `/inscription`, `/compte` ; correctifs d'audit (limiteur d'inscription, unicité email, verrou, en-têtes nginx) ; assets AssetMapper servis via Symfony (404 corrigé). 150 tests verts. Prochaine étape : étape 8 (panier Symfony UX Live, agents `architecte` si besoin → `dev-symfony` → `testeur`).
+- **2026-12-09** — Branche `feature/12-panier`. Étape 8 close : panier en session (`CartService`, ADR 0002), composants Live `AddToCartButtonComponent` / `CartLiveComponent` / `CartCounterComponent`, page `/panier`. 210 tests verts. Prochaine étape : étape 8 bis (identité visuelle, branche `feature/13-design`), puis étape 9 (commande, branche `feature/14-commande`).
 
 ## À faire
 
@@ -34,9 +34,14 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Miniatures : nginx `location ^~ /media/cache/` vers Symfony ; WebP natif Liip (`webp.generate: true`, pas de `format` dans les filter sets) ; dans Twig : `('uploads/products/' ~ imageFilename)|imagine_filter('product_thumb')` (2026-12-07).
 - Fin de chaque étape : la session principale fournit toujours, en plus du message de commit, le bloc complet de commandes pour mettre en ligne et tout synchroniser (commit, push, pull request, mise à jour de `main` après fusion, nettoyage des branches, nouvelle branche, synchronisation de l'environnement Docker)) ; **ne jamais supprimer la branche distante avant la fusion** (sa suppression ferme la PR sans fusion, incident PR #6 du 2026-12-07) : fusionner d'abord (`gh pr merge --merge --delete-branch` ou sur GitHub), vérifier `gh pr view --json state` = `MERGED`, puis seulement mettre à jour `main` et nettoyer (2026-12-07).
 - Catalogue : routes `app_home`, `app_catalogue`, `app_catalogue_category`, `app_product_show` ; pagination sans dépendance (`Doctrine Paginator` → `App\Catalogue\ProductPage`) ; paramètres de requête invalides (DTO `CatalogueQuery`) → 400 ; produit inactif → 404 ; nom affiché du site : « Rythme & Frappe » (2026-12-07).
+- Panier (ADR 0002) : session seule, clé `app_cart` = `[uuid RFC 4122 minuscule => quantité]`, distinct de `Order` jusqu'au checkout (étape 9), sans réservation de stock ; panier anonyme autorisé, conservé à la connexion (`migrate`), perdu à la déconnexion ; lecture sans démarrer de session ; objets `App\Cart\Cart` / `CartLine` en centimes `int`, prix courant affiché (2026-12-09).
+- Règles du panier (ADR 0002) : quantité 1 à `min(10, stock)` par ligne, plafonnement avec message ; 30 lignes maximum ; `CartException` pour les demandes impossibles, corrections silencieuses avec `notices` dans `getCart()` ; messages affichés dans les composants, pas de Flash (2026-12-09).
+- Composants du panier (ADR 0002) : `AddToCartButtonComponent` (fiche produit seulement, `product` non modifiable, `quantity` seule prop modifiable), `CartLiveComponent` (sans LiveProp, `/panier` route `app_cart`), `CartCounterComponent` (en-tête, `#[LiveListener('cart:updated')]`) ; protection intersite par les en-têtes Live (pas de jeton CSRF, pas de CORS sur `/_components`) ; pas de repli sans JS (2026-12-09).
 - Authentification : provider entité `email` ; `form_login` + CSRF stateless (`authenticate`), logout POST + CSRF (`logout`) ; `remember_me` 1 semaine ; `login_throttling` 5 / 15 min avec `symfony/lock` (`LOCK_DSN=flock`) ; limiteur `registration` 5 / heure / IP (1000 en test) → 429 ; `ROLE_ADMIN` → `ROLE_USER` ; `access_control` + `#[IsGranted]` en défense en profondeur ; mot de passe 12–4096 + `PasswordStrength` medium, pas de `NotCompromisedPassword` (appel externe) ; `default_locale: fr` (2026-12-09).
 - Tests CSRF : `tests/Functional/CsrfAwareTrait.php` (en-tête `Origin` same-origin + champ `csrf-token`) à réutiliser pour les formulaires suivants (2026-12-09).
 - nginx : en-têtes de sécurité via `docker/nginx/security-headers.conf` (inclus dans `server` ; un `location` qui déclare son propre `add_header` doit refaire l'include) ; `location ^~ /assets/` vers Symfony en dev (2026-12-09).
+- Tests Live : un seul `KernelBrowser` créé en `setUp()` et passé à `createLiveComponent()` (sinon la session est perdue) ; recréer le composant après l'action d'un autre composant (checksum) ; re-`find()` les entités Foundry après reboot du noyau ; PHPUnit 13 : `#[DataProvider]` en attribut, `createStub` sans attente (2026-12-09).
+- Identité visuelle : ambiance **énergique et colorée** (couleurs franches et contrastées, formes arrondies, ton jeune et dynamique) ; refonte dédiée juste après l'étape 8, avant la commande ; CSS écrit à la main (AssetMapper, sans Node ni framework CSS) (2026-12-09).
 
 ## Points ouverts
 
@@ -59,3 +64,5 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Préfixe de langue (étape Traduction) : réécrire les motifs `access_control` (`^/compte`, `^/admin`).
 - Énumération de comptes (« existe déjà » à l'inscription, délai de réponse du login) acceptée pour la démo, atténuée par les limiteurs.
 - Base `app_test` partagée : ne jamais lancer deux suites PHPUnit en parallèle (agents simultanés) ; si elle est corrompue (« Unknown database », « Table already exists ») : `doctrine:database:drop --force --if-exists`, `doctrine:database:create`, `doctrine:migrations:migrate -n`, tous en `--env=test`.
+- Bouton « Ajouter au panier » sur les cartes du catalogue : reporté (refonte de la carte, bouton dans un `<a>` invalide).
+- Contrôle d'en-têtes des requêtes Live (`X-Requested-With`) désactivé en test : vérifié seulement à la main (404) ; à revoir par `auditeur-securite` (avec une éventuelle limitation de débit des actions Live) avant la préproduction.

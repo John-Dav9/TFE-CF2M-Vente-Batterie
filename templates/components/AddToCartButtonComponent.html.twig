@@ -1,0 +1,20 @@
+<div{{ attributes }}>
+    {% if product.available %}
+        <form class="add-to-cart" data-action="live#action:prevent" data-live-action-param="add">
+            <label for="quantity-{{ product.id }}">Quantité</label>
+            <select id="quantity-{{ product.id }}" data-model="quantity">
+                {% for n in 1..this.maxQuantity %}
+                    <option value="{{ n }}"{{ n == quantity ? ' selected' }}>{{ n }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn">Ajouter au panier</button>
+        </form>
+    {% else %}
+        <button type="button" class="btn" disabled>Indisponible</button>
+    {% endif %}
+
+    {% if message %}
+        <p class="cart-message{{ error ? ' cart-message--error' }}" role="status">{{ message }}</p>
+    {% endif %}
+    <p><a href="{{ path('app_cart') }}">Voir mon panier</a></p>
+</div>
