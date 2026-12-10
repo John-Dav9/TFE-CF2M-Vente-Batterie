@@ -1,0 +1,29 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block main %}
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100"><div class="card-body">
+                <h2 class="h5">Commandes à expédier</h2>
+                <p class="display-6">{{ toShip }}</p>
+                <a href="{{ toShipUrl }}">Voir les commandes payées</a>
+            </div></div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100"><div class="card-body">
+                <h2 class="h5">En attente de paiement</h2>
+                <p class="display-6">{{ pending }}</p>
+                <a href="{{ pendingUrl }}">Voir les commandes en attente</a>
+            </div></div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100"><div class="card-body">
+                <h2 class="h5">Produits actifs en rupture</h2>
+                <p class="display-6">{{ outOfStock }} <small class="text-muted fs-6">sur {{ activeProducts }} actifs</small></p>
+                <a href="{{ outOfStockUrl }}">Voir les produits</a>
+            </div></div>
+        </div>
+    </div>
+{% endblock %}

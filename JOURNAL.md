@@ -611,3 +611,44 @@ feat: paiement factice (PaymentGatewayInterface, simulation succès/échec/aband
 Le journal s'arrêtait en réalité à l'étape 5 : la règle de mise à jour n'était écrite ni dans `CLAUDE.md` ni dans `.claude/MEMORY.md`, donc perdue après le `/clear` de début de session. Échanges des étapes 6 à 10 rattrapés (résumés) ; règle ajoutée dans `.claude/MEMORY.md`.
 
 ---
+
+## Étape 11 — Back-office EasyAdmin
+
+### 28. Étapes restantes
+
+**Prompt / commande**
+
+> combien d'etape nous reste encore ??
+
+**Réponse de Claude**
+
+Trois étapes au `PLAN.md` : 11 (back-office EasyAdmin), 12 (qualité, sécurité, documentation), 13 (CI et préproduction), plus la section facultative « Plus tard » (traduction, Stripe en mode test, expédition / remboursements, production) et les points d'audit bloquants avant la préproduction.
+
+---
+
+### 29. Lancement et réalisation de l'étape 11
+
+**Prompt / commande**
+
+> oui, lance l'étape 11
+
+(puis « ok, continue » à plusieurs reprises)
+
+**Réponse de Claude**
+
+Conception par `architecte` (ADR 0004), arbitrages soumis à l'utilisateur : remboursement sans remise en stock, stock modifié par variation relative, commandes de démo dès cette étape, **email et date** à l'expédition et au remboursement (migration). Puis `dev-symfony` (services, horodatage, emails), `migrations`, `dev-symfony` (écrans EasyAdmin), `testeur` (commandes de démo, tests de services), `testeur` (tests fonctionnels du back-office : 2 bugs trouvés), `dev-symfony` (correctifs), `verificateur` : OK.
+
+- **Accès :** `/admin` réservé à `ROLE_ADMIN` (Dashboard et chaque CRUD, test d'architecture) ; lien « Administration » dans l'en-tête.
+- **Catalogue :** catégories (suppression seulement si vides), produits (prix en euros stocké en centimes, image, stock initial puis « Ajuster le stock » sous verrou, pas de suppression).
+- **Comptes :** édition prénom / nom / administrateur, auto-rétrogradation impossible.
+- **Commandes :** lecture seule, actions Expédier / Annuler / Rembourser (POST + CSRF, selon le workflow), dates et emails d'expédition et de remboursement.
+- **Bugs corrigés :** filtre par statut sans effet depuis le tableau de bord ; position de catégorie vide → erreur 500.
+- 480 tests verts (379 avant l'étape).
+
+Message de commit proposé :
+
+```
+feat: back-office EasyAdmin (tableau de bord, catégories, produits avec ajustement de stock, utilisateurs, commandes avec expédition/annulation/remboursement, dates et emails d'expédition et de remboursement, commandes de démo)
+```
+
+---

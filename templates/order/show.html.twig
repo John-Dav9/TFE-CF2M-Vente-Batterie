@@ -5,6 +5,8 @@
 {% block body %}
     <h1>Commande {{ order.reference }}</h1>
     <p>Passée le {{ order.createdAt|date('d/m/Y à H:i') }} · {% include 'order/_status.html.twig' %}</p>
+    {% if order.shippedAt %}<p>Expédiée le {{ order.shippedAt|date('d/m/Y à H:i') }}</p>{% endif %}
+    {% if order.refundedAt %}<p>Remboursée le {{ order.refundedAt|date('d/m/Y à H:i') }}</p>{% endif %}
 
     {% if is_granted('ORDER_PAY', order) %}
         <p>

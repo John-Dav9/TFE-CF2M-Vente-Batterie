@@ -30,25 +30,55 @@ final class OrderService
      */
     public function cancel(Order $order): void
     {
-        if (!$this->orderProcess->can($order, 'cancel')) {
+        if (!$this->applyLocked($order, 'cancel')) {
             throw OrderTransitionException::cannotCancel($order->getReference());
         }
+    }
 
-        // Aucune exception ne traverse wrapInTransaction() (elle fermerait l'EntityManager).
-        $cancelled = $this->entityManager->wrapInTransaction(function () use ($order): bool {
+    /**
+     * Expédie une commande payée (date et email portés par les subscribers de completed.ship).
+     *
+     * @throws OrderTransitionException si la commande n'est plus expédiable
+     */
+    public function ship(Order $order): void
+    {
+        if (!$this->applyLocked($order, 'ship')) {
+            throw OrderTransitionException::cannotShip($order->getReference());
+        }
+    }
+
+    /**
+     * Rembourse une commande payée ou expédiée (le stock n'est pas remis, ADR 0004).
+     *
+     * @throws OrderTransitionException si la commande n'est plus remboursable
+     */
+    public function refund(Order $order): void
+    {
+        if (!$this->applyLocked($order, 'refund')) {
+            throw OrderTransitionException::cannotRefund($order->getReference());
+        }
+    }
+
+    /**
+     * Applique une transition sous verrou pessimiste ; renvoie false si elle n'est (plus) pas possible.
+     * Aucune exception métier ne traverse wrapInTransaction() (elle fermerait l'EntityManager).
+     */
+    private function applyLocked(Order $order, string $transition): bool
+    {
+        if (!$this->orderProcess->can($order, $transition)) {
+            return false;
+        }
+
+        return $this->entityManager->wrapInTransaction(function () use ($order, $transition): bool {
             $this->entityManager->refresh($order, LockMode::PESSIMISTIC_WRITE);
 
-            if (!$this->orderProcess->can($order, 'cancel')) {
+            if (!$this->orderProcess->can($order, $transition)) {
                 return false;
             }
 
-            $this->orderProcess->apply($order, 'cancel');
+            $this->orderProcess->apply($order, $transition);
 
             return true;
         });
-
-        if (!$cancelled) {
-            throw OrderTransitionException::cannotCancel($order->getReference());
-        }
     }
 }

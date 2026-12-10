@@ -1,0 +1,8 @@
+{# Action de transition de commande : formulaire POST avec jeton CSRF (ADR 0004). Reçoit `action` et `entity`. #}
+<form method="post" action="{{ action.linkUrl }}" class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('admin_order_transition') }}">
+    <button type="submit" class="btn btn-{{ {ship: 'success', refund: 'danger', cancel: 'warning'}[action.name] ?? 'secondary' }} {{ action.cssClass }}"
+        {%- for name, value in action.htmlAttributes|ea_html_attrs|filter(v => v is not null) %} {{ name }}="{{ value }}"{% endfor %}>
+        <span class="action-label">{{ action.label|trans }}</span>
+    </button>
+</form>

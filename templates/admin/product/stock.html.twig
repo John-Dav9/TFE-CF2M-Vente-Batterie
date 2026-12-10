@@ -1,0 +1,13 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Ajuster le stock : {{ product.name }}{% endblock %}
+
+{% block main %}
+    <p>Stock actuel : <strong>{{ product.stock }}</strong></p>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+    {{ form_end(form) }}
+
+    <p class="mt-3"><a href="{{ backUrl }}">Retour à la fiche produit</a></p>
+{% endblock %}
