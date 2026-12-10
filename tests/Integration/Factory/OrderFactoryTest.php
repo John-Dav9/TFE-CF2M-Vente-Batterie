@@ -55,8 +55,21 @@ final class OrderFactoryTest extends KernelTestCase
         self::assertSame(OrderStatus::Refunded, $remboursee->getStatus());
         self::assertNotNull($expediee->getPaidAt());
         self::assertNotNull($remboursee->getPaidAt());
+        self::assertNotNull($expediee->getShippedAt(), 'shippedAt est posé par le subscriber de completed.ship.');
+        self::assertNull($expediee->getRefundedAt());
+        self::assertNotNull($remboursee->getRefundedAt(), 'refundedAt est posé par le subscriber de completed.refund.');
+        self::assertNull($remboursee->getShippedAt());
         self::assertSame(8, $ride->getStock(), 'Deux commandes payées : deux décréments (aucune restitution au remboursement pour l\'instant).');
-        self::assertEmailCount(2);
+
+        // Quatre emails : paiement + expédition pour la première, paiement + remboursement pour la seconde.
+        self::assertEmailCount(4);
+        $objets = array_map(static fn (\Symfony\Component\Mime\RawMessage $m): string => (string) $m->getSubject(), self::getMailerMessages());
+        self::assertSame([
+            'Confirmation de votre commande '.$expediee->getReference(),
+            'Expédition de votre commande '.$expediee->getReference(),
+            'Confirmation de votre commande '.$remboursee->getReference(),
+            'Remboursement de votre commande '.$remboursee->getReference(),
+        ], $objets, 'Chaque transition envoie son propre email, dans l\'ordre.');
     }
 
     public function testCommandePayeeAvecStockInsuffisantEstRefuseeParLEntite(): void

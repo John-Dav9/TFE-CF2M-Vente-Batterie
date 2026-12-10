@@ -13,4 +13,14 @@ final class OrderTransitionException extends \DomainException
     {
         return new self(sprintf('La commande %s ne peut plus être annulée.', $reference));
     }
+
+    public static function cannotShip(string $reference): self
+    {
+        return new self(sprintf('La commande %s ne peut pas être expédiée.', $reference));
+    }
+
+    public static function cannotRefund(string $reference): self
+    {
+        return new self(sprintf('La commande %s ne peut pas être remboursée.', $reference));
+    }
 }

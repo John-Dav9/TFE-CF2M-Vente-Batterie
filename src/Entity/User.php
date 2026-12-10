@@ -106,6 +106,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function isAdmin(): bool
+    {
+        return \in_array('ROLE_ADMIN', $this->roles, true);
+    }
+
+    /**
+     * Ajoute ou retire ROLE_ADMIN sans toucher aux autres rôles.
+     */
+    public function setAdmin(bool $admin): static
+    {
+        $roles = array_values(array_filter($this->roles, static fn (string $role): bool => 'ROLE_ADMIN' !== $role));
+        if ($admin) {
+            $roles[] = 'ROLE_ADMIN';
+        }
+        $this->roles = $roles;
+
+        return $this;
+    }
+
     public function getPassword(): string
     {
         return $this->password;

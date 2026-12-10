@@ -52,6 +52,7 @@ class Product implements \Stringable
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true])]
     #[Assert\NotNull]
     #[Assert\Positive]
+    #[Assert\LessThanOrEqual(99_999_999)]
     private int $priceInCents;
 
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true, 'default' => 0])]
@@ -149,8 +150,9 @@ class Product implements \Stringable
     }
 
     /**
-     * Stock initial (création, fixtures, back-office). Les mouvements métier passent
-     * par decreaseStock() / increaseStock().
+     * Stock initial, réservé aux produits pas encore persistés (fixtures, formulaire de création).
+     * Sur un produit existant, les mouvements passent par decreaseStock() / increaseStock()
+     * (ProductStockService::adjust() pour le back-office).
      */
     public function initializeStock(int $stock): static
     {

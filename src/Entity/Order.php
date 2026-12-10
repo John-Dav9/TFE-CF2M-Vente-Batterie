@@ -70,6 +70,12 @@ class Order
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $paidAt = null;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $shippedAt = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $refundedAt = null;
+
     /** @var Collection<int, OrderItem> */
     #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'order', cascade: ['persist'], orphanRemoval: true)]
     private Collection $items;
@@ -226,6 +232,34 @@ class Order
         }
 
         $this->paidAt = $paidAt;
+    }
+
+    public function getShippedAt(): ?\DateTimeImmutable
+    {
+        return $this->shippedAt;
+    }
+
+    public function markShippedAt(\DateTimeImmutable $shippedAt): void
+    {
+        if (OrderStatus::Shipped !== $this->status) {
+            throw new \LogicException(\sprintf('Impossible de dater l\'expédition : la commande %s n\'est pas expédiée (statut « %s »).', $this->reference, $this->status->value));
+        }
+
+        $this->shippedAt = $shippedAt;
+    }
+
+    public function getRefundedAt(): ?\DateTimeImmutable
+    {
+        return $this->refundedAt;
+    }
+
+    public function markRefundedAt(\DateTimeImmutable $refundedAt): void
+    {
+        if (OrderStatus::Refunded !== $this->status) {
+            throw new \LogicException(\sprintf('Impossible de dater le remboursement : la commande %s n\'est pas remboursée (statut « %s »).', $this->reference, $this->status->value));
+        }
+
+        $this->refundedAt = $refundedAt;
     }
 
     private function assertIsCart(string $action): void

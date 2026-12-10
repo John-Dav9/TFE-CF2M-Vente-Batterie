@@ -18,7 +18,8 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
  * « order_process » (jamais par setMarking) : les gardes et écouteurs s'exécutent donc comme en production.
  *
  * Attributs : « customer » (User, créé à la volée), « lines » (liste de [Product, quantité] ;
- * un produit par défaut sinon), « country » (code ISO, « BE » par défaut), « status » (OrderStatus,
+ * un produit par défaut sinon), « country » (code ISO, « BE » par défaut), « postalCode » et « city » (1000 / Bruxelles par défaut ;
+ * à fournir ensemble avec un autre pays pour obtenir un code postal valide), « status » (OrderStatus,
  * « pending_payment » par défaut). Montants en centimes (int).
  *
  * @extends PersistentObjectFactory<Order>
@@ -56,6 +57,8 @@ final class OrderFactory extends PersistentObjectFactory
             'customer' => UserFactory::new(),
             'lines' => [],
             'country' => 'BE',
+            'postalCode' => '1000',
+            'city' => 'Bruxelles',
             'status' => OrderStatus::PendingPayment,
         ];
     }
@@ -74,7 +77,7 @@ final class OrderFactory extends PersistentObjectFactory
                 /** @var Product $product */
                 $order->addProduct($product, $quantity);
             }
-            $order->setShippingAddress(new ShippingAddress($customer->getFirstName().' '.$customer->getLastName(), '12 rue de la Paix', null, '1000', 'Bruxelles', (string) $attributes['country']));
+            $order->setShippingAddress(new ShippingAddress($customer->getFirstName().' '.$customer->getLastName(), '12 rue de la Paix', null, (string) $attributes['postalCode'], (string) $attributes['city'], (string) $attributes['country']));
 
             /** @var OrderStatus $status */
             $status = $attributes['status'];

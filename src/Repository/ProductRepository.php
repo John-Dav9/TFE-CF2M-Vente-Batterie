@@ -155,4 +155,29 @@ class ProductRepository extends ServiceEntityRepository
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult());
     }
+
+    /**
+     * Nombre de produits actifs en rupture de stock (tableau de bord).
+     */
+    public function countActiveOutOfStock(): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->where('p.isActive = true')
+            ->andWhere('p.stock = 0')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Nombre de produits actifs (tableau de bord).
+     */
+    public function countActive(): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->where('p.isActive = true')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

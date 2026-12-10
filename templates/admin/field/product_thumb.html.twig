@@ -1,0 +1,5 @@
+{% if field.value %}
+    <img src="{{ ('uploads/products/' ~ field.value)|imagine_filter('product_thumb') }}" alt="" width="60" height="60" style="object-fit:cover;border-radius:6px;">
+{% else %}
+    <span class="text-muted">—</span>
+{% endif %}

@@ -1,0 +1,10 @@
+{% set address = entity.instance.shippingAddress %}
+{% if address %}
+    {{ address.recipient }}<br>
+    {{ address.line1 }}<br>
+    {% if address.line2 %}{{ address.line2 }}<br>{% endif %}
+    {{ address.postalCode }} {{ address.city }} ({{ address.country }})
+    {% if address.phone %}<br>Tél. {{ address.phone }}{% endif %}
+{% else %}
+    <span class="text-muted">Aucune adresse</span>
+{% endif %}

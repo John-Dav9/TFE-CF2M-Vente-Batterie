@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-09** — Branche `feature/15-paiement`. Étape 10 close : passerelle factice (`PaymentGatewayInterface`, `/paiement/simulation/{id}`), paiement atomique sous verrous, subscribers `completed.pay` (stock puis email Mailpit), correctifs d'audit (`markPaidAt` gardé, produit désactivé non payable). 379 tests verts. Prochaine étape : étape 11 (back-office EasyAdmin, agents `admin-crud` / `dev-symfony`).
+- **2026-12-10** — Branche `feature/16-back-office`. Étape 11 close : back-office EasyAdmin 5.10.4 (`/admin`, ROLE_ADMIN partout), CRUD catégories / produits (ajustement relatif du stock) / utilisateurs / commandes en lecture seule avec `ship` / `cancel` / `refund` (POST + CSRF), `shippedAt` / `refundedAt` (migration) et emails d'expédition / remboursement, `OrderStory` (7 commandes de démo). 480 tests verts. Prochaine étape : étape 12 (qualité, sécurité, documentation : `testeur`, `auditeur-securite`, `redacteur-docs`).
 
 ## À faire
 
@@ -49,14 +49,19 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Paiement : point d'entrée unique `PaymentService::handleOutcome()` (futur webhook Stripe) ; échec → commande laissée en `pending_payment` (pas de retour au checkout, panier déjà vidé), abandon → `OrderService::cancel()` ; Messenger `sync://` en dev et test, `async` Doctrine en prod (email dans la transaction + worker) ; champ CSRF des POST de simulation et d'annulation : `_token` (id `submit`) (2026-12-09).
 - **Journal** : la session principale ajoute dans `JOURNAL.md`, à la fin de chaque échange significatif (au moins un par étape), une entrée numérotée « Prompt / commande » (texte exact de l'utilisateur) + « Réponse de Claude » (réponse finale résumée), sous le titre de l'étape, selon le modèle en tête du fichier ; à inclure dans le commit de l'étape (oubli des étapes 6 à 10 rattrapé le 2026-12-09) (2026-12-09).
 
+- Back-office (ADR 0004, EasyAdmin 5.10.4) : Dashboard `/admin` (route `admin`), `#[IsGranted('ROLE_ADMIN')]` sur le Dashboard **et** sur chaque CRUD (test d'architecture) + `access_control` ; chemins français `/admin/categories|produits|utilisateurs|commandes` (noms `admin_<entité>_*`) ; thème EasyAdmin par défaut, locale `fr` ; lien « Administration » dans l'en-tête pour `ROLE_ADMIN` (2026-12-09).
+- Back-office, entités (ADR 0004) : constructeurs à arguments → `createEntity()` renvoie `null` + `empty_data` ; prix `MoneyField` `storedAsCents` + `input: 'integer'` (jamais de float) ; produit non supprimable (désactivation), catégorie supprimable seulement si vide (garde dans `deleteEntity()`) ; utilisateurs : ni création ni suppression, édition prénom / nom / « Administrateur » (`User::isAdmin()` / `setAdmin()`), auto-rétrogradation impossible (2026-12-09).
+- Stock (ADR 0004) : `initializeStock()` réservé aux produits non persistés ; ensuite seulement par variation relative « Ajuster le stock » (`ProductStockService::adjust()` sous le verrou `findLockedByIds()` du paiement, jamais négatif) (2026-12-09).
+- Commandes en back-office (ADR 0004) : lecture seule ; transitions `ship`, `cancel`, `refund` (pas `pay`) sur la page de détail, si `can()`, via `OrderService::ship()|cancel()|refund()` sous verrou, POST + CSRF `admin_order_transition` (gabarit d'action dédié, `renderAsForm()` n'ayant pas de jeton) ; `refund` ne remet pas le stock (2026-12-09).
+- Expédition / remboursement (ADR 0004, validé le 2026-12-10) : `Order::shippedAt` / `refundedAt` nullables (migration), posés par `markShippedAt()` / `markRefundedAt()` gardés depuis `OrderTransitionTimestampSubscriber` (`completed.ship|refund`, priorité 100) ; emails client par `OrderShippedEmailSubscriber` / `OrderRefundedEmailSubscriber` (priorité -100, modèle de l'email de paiement, Messenger) ; `refund` ne remet pas le stock (validé) (2026-12-10).
+- Commandes de démo (ADR 0004) : `OrderStory` après catalogue et utilisateurs, via `OrderFactory` (transitions du workflow) : 2 `pending_payment`, 2 `paid`, 1 `shipped`, 1 `cancelled`, 1 `refunded`, produits choisis par nom avec stock suffisant ; le chargement envoie des emails dans Mailpit (2026-12-10).
+
 ## Points ouverts
 
 - `imagick` non installé (PECL incertain sur PHP 8.5) : `gd` avec webp suffit pour LiipImagine ; à réévaluer si besoin.
 - Image Mailpit en `axllent/mailpit:latest` : à épingler sur une version précise (reproductibilité, CI).
 - `composer.json` : `name` / `description` non renseignés (`composer validate` en mode publication) — sans gravité.
-- `config/routes/easyadmin.yaml` charge `easyadmin.routes` sans Dashboard : aucune route exposée pour l'instant, à revérifier à l'étape 11.
 - Traduction des données (noms / descriptions de catégories et produits en en, nl, es) : stratégie à décider à l'étape Traduction (ADR 0001).
-- `Product::initializeStock(int)` (ajoutée par `dev-symfony`) permet de fixer librement le stock (≥ 0) : équivaut à un `setStock`, à confirmer ou restreindre à l'étape 11 (EasyAdmin).
 - Umask : php-fpm écrit en 0666 (le CLI `-u app` est déjà en 0022) ; `process.umask` refusé par FPM, `auto_prepend_file` sans effet, et Liip force ses dossiers en 0777. Piste : entrypoint lançant php-fpm après `umask 0022` (agent `devops`). Risque faible (fichiers ignorés par git, dev).
 - Dépréciations LiipImagine 2.19 (`FilterExtension`, `FilterTrait`) visibles en prod : à surveiller lors des mises à jour.
 - `docs/devops/docker-setup.md` devra documenter le script d'init de la base de test et la commande manuelle pour un volume existant.
@@ -65,14 +70,12 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Vérification d'email (audit B3) : **reportée** par l'utilisateur à l'étape 9 (non exigée au checkout) ; à ajouter avant la préproduction (`isVerified`, ex. `symfonycasts/verify-email-bundle`).
 - Avant la préproduction (étape 13), bloquants de l'audit : P1 `trusted_proxies` / `trusted_headers` ; P2 `APP_ENV=prod`, `APP_DEBUG=0`, `--no-dev` (le profiler stocke les mots de passe) ; P3 jamais de fixtures (`admin@demo.test` public) ; P4 `trusted_hosts`, `server_name`, HSTS, CSP. Lier MariaDB / phpMyAdmin / Mailpit à `127.0.0.1` si réseau partagé.
 - Réinitialisation de mot de passe (`symfonycasts/reset-password-bundle`) et pages CGU / confidentialité (case `agreeTerms` sans lien) : avant la préproduction.
-- Étape 11 : ajouter les tests 403 / redirection de connexion sur `/admin` (aujourd'hui 404, aucune route) et `#[IsGranted('ROLE_ADMIN')]` sur le Dashboard.
 - Préfixe de langue (étape Traduction) : réécrire les motifs `access_control` (`^/compte`, `^/admin`).
 - Énumération de comptes (« existe déjà » à l'inscription, délai de réponse du login) acceptée pour la démo, atténuée par les limiteurs.
 - Base `app_test` partagée : ne jamais lancer deux suites PHPUnit en parallèle (agents simultanés) ; si elle est corrompue (« Unknown database », « Table already exists ») : `doctrine:database:drop --force --if-exists`, `doctrine:database:create`, `doctrine:migrations:migrate -n`, tous en `--env=test`.
 - Bouton « Ajouter au panier » sur les cartes du catalogue : reporté (refonte de la carte, bouton dans un `<a>` invalide).
 - Contrôle d'en-têtes des requêtes Live (`X-Requested-With`) désactivé en test : vérifié seulement à la main (404) ; à revoir par `auditeur-securite` (avec une éventuelle limitation de débit des actions Live) avant la préproduction.
 - Expiration des commandes `pending_payment` abandonnées (aucune annulation automatique pour l'instant, ADR 0003).
-- Commandes de démo dans les fixtures (après l'étape 10, via les transitions du workflow).
 - Audit étapes 9–10, avant préproduction : **H1** passerelle factice active partout → la désactiver hors dev/démo (`APP_FAKE_PAYMENT_ENABLED` + `condition` sur les routes, ou `env: ['dev', 'test']`, alias Stripe sous `when@prod`) ; si la préproduction sert de démo, remise à zéro planifiée des données. **M1** limiteurs `checkout` / `payment` + `limit_req` nginx sur `^/_components/` et `^/(commande|paiement)`. **M2** expiration des `pending_payment` (Scheduler → `cancel`, ex. 24 h). **B1** jamais `sync://` en prod, worker `messenger:consume async` (devops). **B3** canal de log `payment` + `audit_trail` en prod. **B4** purge de la file Messenger `failed` (données personnelles).
-- Remboursement (`refund`) : ne remet pas le stock (comportement actuel, à décider si l'expédition / le remboursement simulés sont développés).
-- Commandes de démo dans les fixtures : `OrderFactory` passe par `pay` → stock décrémenté et email envoyé ; prévoir un stock suffisant.
+- Back-office : pas d'icônes de menu (Font Awesome non embarqué par EasyAdmin 5) ; champ d'ajustement du stock sans signe « + » ; routes `admin_ea_ui_kit_*` d'EasyAdmin présentes en dev sous `/admin` (couvertes par `access_control`) ; auteur des transitions non tracé (piste : `audit_trail`) ; commandes de démo non antidatées.
+- `ChoiceFilter` EasyAdmin : passer `[libellé => valeur]` ou `Enum::cases()`, jamais `[libellé => cas d'enum]` (options en indices, bug corrigé à l'étape 11).

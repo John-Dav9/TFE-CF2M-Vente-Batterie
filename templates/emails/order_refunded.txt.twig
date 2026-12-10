@@ -1,0 +1,14 @@
+{% set address = order.shippingAddress -%}
+Rythme & Frappe
+
+Bonjour {{ order.customer.firstName }}, votre commande a été remboursée.
+
+Référence : {{ order.reference }}
+Remboursée le {{ order.refundedAt|date('d/m/Y à H:i') }}
+
+{% for item in order.items -%}
+- {{ item.productName }} : {{ item.quantity }} x {{ item.unitPriceInCents|price }} = {{ item.lineTotalInCents|price }}
+{% endfor %}
+Montant remboursé : {{ order.totalInCents|price }}
+
+Boutique de démonstration : aucun remboursement réel n'a été effectué.
