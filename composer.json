@@ -1,4 +1,6 @@
 {
+    "name": "cf2m/rythme-et-frappe",
+    "description": "Boutique en ligne de démonstration d'instruments de batterie et de percussions (Symfony 7.4, paiement et expédition simulés).",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",
@@ -103,6 +105,7 @@
         "phpstan": "phpstan analyse --memory-limit=1G",
         "cs-check": "php-cs-fixer fix --dry-run --diff",
         "cs-fix": "php-cs-fixer fix",
+        "coverage": "@php -d pcov.enabled=1 -d memory_limit=1G bin/phpunit --coverage-text --coverage-clover=var/coverage/clover.xml",
         "auto-scripts": {
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd",

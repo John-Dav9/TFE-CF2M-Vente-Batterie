@@ -691,3 +691,39 @@ chore: qualité, sécurité et documentation (PHPStan niveau 8, PHP-CS-Fixer, du
 ```
 
 ---
+
+## Étape 13 — CI et préproduction
+
+### 32. Lancement de l'étape 13
+
+**Prompt / commande**
+
+> next
+
+**Réponse de Claude**
+
+PR #14 fusionnée, branche `feature/18-ci-preprod`. Trois questions posées : l'utilisateur dispose d'un VPS et d'un domaine (déploiement réel), la préproduction est une démo publique, et tous les bloquants sont à traiter dans l'étape (configuration de production, vérification d'email, mot de passe oublié, pages légales et expiration, clés et secrets). `architecte` lancé (ADR 0005).
+
+---
+
+### 33. Arbitrages de l'ADR 0005 et PR 13a (CI)
+
+**Prompt / commande**
+
+> ok, continue
+
+(réponses aux questions : architecture validée ; emails via **Resend** ; emails de démo dans un Mailpit protégé ; admin de démo **complet** avec remise à zéro nocturne)
+
+**Réponse de Claude**
+
+ADR 0005 acceptée : 4 PR (13a CI, 13b comptes, 13c durcissement, 13d déploiement), Caddy devant nginx, images sur GHCR, déploiement avec approbation manuelle, secrets dans un fichier serveur, Resend par API, risque de l'admin de démo complet documenté avec atténuations légères (reset, journal, limiteur), comptes de démo exclus du reset de mot de passe.
+
+PR 13a : CI GitHub Actions (qualité et tests sur MariaDB 11.4, couverture pcov sans seuil), Dependabot, pcov dans l'image de dev, documentation `docs/devops/github-actions.md` et badge CI. Déclencheurs restreints (PR vers `main`, `main`, manuel) pour éviter la double exécution. `verificateur` : OK, 503 tests, couverture lignes 96,2 %. Informations sur le VPS, le domaine, GitHub et les mentions légales demandées pour la PR 13d.
+
+Message de commit proposé :
+
+```
+ci: workflow GitHub Actions (qualité, tests MariaDB, couverture pcov), Dependabot, pcov dans l'image de dev, ADR 0005 préproduction
+```
+
+---

@@ -1,6 +1,6 @@
 # Stack Docker de développement
 
-[Retour à l'accueil](../../README.md) · [Vue d'ensemble](../architecture/overview.md) · [Schéma BDD](../architecture/database-schema.md)
+[Retour à l'accueil](../../README.md) · [Vue d'ensemble](../architecture/overview.md) · [Schéma BDD](../architecture/database-schema.md) · [Intégration continue](github-actions.md)
 
 En développement, toutes les briques tournent dans des conteneurs orchestrés par `compose.yaml`. Le serveur HTTP (`nginx`) et le runtime PHP (`php`, php-fpm) sont séparés. **Toutes les commandes Symfony, Composer et PHPUnit s'exécutent dans le conteneur `php`.**
 
@@ -28,8 +28,8 @@ Points à connaître :
 
 | Fichier | Contenu |
 | --- | --- |
-| `docker/php/Dockerfile` | Base `php:8.5-fpm` ; extensions `intl`, `pdo_mysql`, `zip`, `gd` (freetype, jpeg, webp) ; Composer copié depuis `composer:2` ; utilisateur `app` d'UID/GID `${UID}`/`${GID}` (1000 par défaut) ; pool `www` exécuté en `app` |
-| `docker/php/php.ini` | Copié en `zz-dev.ini` : `memory_limit=512M`, `upload_max_filesize=10M`, `post_max_size=12M`, `date.timezone=Europe/Brussels`, opcache avec `validate_timestamps=1` |
+| `docker/php/Dockerfile` | Base `php:8.5-fpm` ; extensions `intl`, `pdo_mysql`, `zip`, `gd` (freetype, jpeg, webp) ; extension `pcov` (chargée, désactivée par défaut) ; Composer copié depuis `composer:2` ; utilisateur `app` d'UID/GID `${UID}`/`${GID}` (1000 par défaut) ; pool `www` exécuté en `app` |
+| `docker/php/php.ini` | Copié en `zz-dev.ini` : `memory_limit=512M`, `upload_max_filesize=10M`, `post_max_size=12M`, `date.timezone=Europe/Brussels`, opcache avec `validate_timestamps=1`, `pcov.enabled=0`, `pcov.directory=/var/www/html/src` |
 | `docker/nginx/default.conf` | `root /var/www/html/public` ; `try_files` vers `index.php` ; `location ^~ /media/cache/` (miniatures LiipImagine) et `^~ /assets/` (AssetMapper en dev) passés à Symfony ; fichiers statiques servis directement (`expires 7d`) ; `client_max_body_size 12M` |
 | `docker/nginx/security-headers.conf` | En-têtes `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` (inclus dans `server`) |
 | `docker/database/init/01-test-db.sql` | Crée la base `app_test` et accorde `ALL` sur `app_test.*` à `app` (voir ci-dessous) |
@@ -78,8 +78,25 @@ docker compose exec -u app php php bin/console doctrine:migrations:migrate -n
 docker compose exec -u app php composer require <paquet>
 docker compose exec -u app php php bin/phpunit                    # suite complète
 docker compose exec -u app php php bin/phpunit tests/Unit/Cart/CartTest.php
+docker compose exec -u app php composer coverage                  # suite complète avec couverture (pcov)
+docker compose exec -u app php composer phpstan                   # analyse statique (niveau 8)
+docker compose exec -u app php composer cs-check                  # style (PHP-CS-Fixer, sans modification)
+docker compose exec -u app php composer cs-fix                    # correction du style
 docker compose exec -u app php sh                                 # shell dans le conteneur
 docker compose logs -f nginx php                                  # journaux
+```
+
+`composer phpstan` lit le conteneur de test : lancer d'abord `docker compose exec -u app -e APP_ENV=test php php bin/console cache:warmup` si le cache est absent ou obsolète. Les mêmes commandes sont rejouées par la CI (voir [github-actions.md](github-actions.md)).
+
+## pcov (couverture de code)
+
+- L'extension `pcov` est installée dans l'image de dev mais **désactivée par défaut** (`pcov.enabled = 0` dans `zz-dev.ini`) : le PHP courant ne paie aucun surcoût.
+- `composer coverage` active pcov pour cette seule commande (`-d pcov.enabled=1`) et lance PHPUnit avec un rapport texte et un `var/coverage/clover.xml`.
+- Seul `src/` est mesuré (`pcov.directory`).
+- Après une modification de `docker/php/Dockerfile`, reconstruire l'image : `docker compose up -d --build`.
+
+```bash
+docker compose exec -u app php composer coverage
 ```
 
 **Pourquoi `-u app`.** Sans cette option, `docker compose exec` s'exécute en `root`. Les fichiers créés dans les dossiers montés (`var/`, `public/media/`, `vendor/`…) appartiennent alors à `root` sur l'hôte, et les commandes suivantes ne peuvent plus les modifier. L'utilisateur `app` a l'UID/GID de l'hôte.
