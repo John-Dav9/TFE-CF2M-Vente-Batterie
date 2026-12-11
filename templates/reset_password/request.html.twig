@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mot de passe oublié{% endblock %}
+
+{% block body %}
+    <h1>Mot de passe oublié</h1>
+
+    {% if rate_limit_message is defined %}
+        <p class="flash flash--error" role="alert">{{ rate_limit_message }}</p>
+    {% endif %}
+
+    <p>Saisissez l'adresse email de votre compte : si elle correspond à un compte, vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+
+    {{ form_start(form, {attr: {class: 'form'}}) }}
+        {{ form_row(form.email) }}
+        <button type="submit" class="btn btn--cta">Envoyer le lien</button>
+    {{ form_end(form) }}
+
+    <p class="form-alt"><a href="{{ path('app_login') }}">Retour à la connexion</a></p>
+{% endblock %}

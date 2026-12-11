@@ -39,10 +39,15 @@ final class CheckoutService
     }
 
     /**
-     * @throws CheckoutException panier vide ou modifié, ou transition « checkout » bloquée
+     * @throws CheckoutException email non vérifié, panier vide ou modifié, ou transition « checkout » bloquée
      */
     public function placeOrder(User $customer, ShippingAddress $address, string $cartFingerprint): Order
     {
+        // Défense en profondeur : #[RequireVerifiedEmail] redirige déjà en amont (ADR 0005, décision 5).
+        if (!$customer->isVerified()) {
+            throw CheckoutException::emailNotVerified();
+        }
+
         $cart = $this->cartService->getCart();
 
         if ($cart->isEmpty()) {

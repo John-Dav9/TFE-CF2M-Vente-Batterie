@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vérifiez votre email{% endblock %}
+
+{% block body %}
+    <h1>Vérifiez votre adresse email</h1>
+
+    {% if rate_limit_message is defined %}
+        <p class="flash flash--error" role="alert">{{ rate_limit_message }}</p>
+    {% endif %}
+
+    <section class="panel">
+        <p>Pour commander, confirmez votre adresse <strong>{{ app.user.email }}</strong> : un email contenant un lien de confirmation (valable 1 heure) vous a été envoyé à l'inscription.</p>
+        <p>Vous pouvez continuer à parcourir la boutique et à remplir votre panier en attendant.</p>
+
+        <form method="post" action="{{ path('app_verify_email_resend') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+            <button type="submit" class="btn btn--cta">Renvoyer l'email de confirmation</button>
+        </form>
+    </section>
+{% endblock %}

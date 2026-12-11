@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Démonstration{% endblock %}
+
+{% block body %}
+    <article class="legal">
+        <h1>Bienvenue dans la démonstration</h1>
+        <p>Rythme &amp; Frappe est un site de démonstration : <strong>aucun paiement réel</strong>, aucun envoi de marchandise.</p>
+
+        <h2>Comptes de démonstration</h2>
+        <p>Mot de passe commun : <code>{{ password }}</code>. Ces comptes sont <strong>publics</strong> : toute modification est visible de tous les visiteurs et effacée à la remise à zéro.</p>
+        <table class="cart-table">
+            <thead><tr><th scope="col">Adresse</th><th scope="col">Rôle</th></tr></thead>
+            <tbody>
+                {% for account in accounts %}
+                    <tr><td><code>{{ account.email }}</code></td><td>{{ account.role }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p>Vous pouvez aussi créer votre propre compte : un lien de vérification vous sera envoyé par email.</p>
+
+        <h2>Paiement simulé</h2>
+        <p>Au moment de payer, une fausse passerelle bancaire propose trois boutons : simuler un succès, un échec ou un abandon. Aucune coordonnée bancaire n'est demandée.</p>
+
+        <h2>Remise à zéro nocturne</h2>
+        <p>Toutes les données (comptes, commandes, images téléversées) sont remises à zéro chaque nuit à <strong>{{ resetTime }}</strong>.</p>
+
+        <h2>Emails des comptes de démonstration</h2>
+        <p>Les emails adressés aux comptes <code>@demo.test</code> (confirmation de commande, expédition, remboursement) ne sont pas envoyés sur Internet : ils sont consultables dans la boîte de démonstration (Mailpit) : <a href="{{ mailboxUrl }}" rel="noopener">{{ mailboxUrl }}</a>. Son accès peut être protégé par un mot de passe communiqué séparément.</p>
+    </article>
+{% endblock %}

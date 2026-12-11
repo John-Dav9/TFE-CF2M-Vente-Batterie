@@ -41,7 +41,11 @@
         <p class="cart-subtotal">Sous-total ({{ cart.totalQuantity }} article{{ cart.totalQuantity > 1 ? 's' }}) : <strong>{{ cart.subtotalInCents|price }}</strong></p>
         <p class="cart-actions-bar">
             <button type="button" class="btn btn--ghost" data-action="live#action" data-live-action-param="clear">Vider le panier</button>
-            <a class="btn btn--cta" href="{{ path('app_checkout') }}">Commander</a>
+            {% if app.user and not app.user.verified %}
+                <a class="btn btn--cta" href="{{ path('app_verify_email_pending') }}">Confirmer mon email pour commander</a>
+            {% else %}
+                <a class="btn btn--cta" href="{{ path('app_checkout') }}">Commander</a>
+            {% endif %}
         </p>
     {% endif %}
 </div>

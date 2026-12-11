@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau mot de passe{% endblock %}
+
+{% block body %}
+    <h1>Choisir un nouveau mot de passe</h1>
+
+    {{ form_start(form, {attr: {class: 'form'}}) }}
+        {{ form_row(form.plainPassword.first) }}
+        {{ form_row(form.plainPassword.second) }}
+        <button type="submit" class="btn btn--cta">Enregistrer</button>
+    {{ form_end(form) }}
+{% endblock %}

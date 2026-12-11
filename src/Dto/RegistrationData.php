@@ -16,6 +16,7 @@ final class RegistrationData
 {
     #[Assert\NotBlank(message: 'Veuillez saisir votre adresse email.')]
     #[Assert\Email(message: 'Cette adresse email n\'est pas valide.')]
+    #[Assert\Regex(pattern: '/@demo\.test$/i', match: false, message: 'Les adresses en @demo.test sont réservées aux comptes de démonstration.')]
     #[Assert\Length(max: 180, maxMessage: 'L\'adresse email ne peut pas dépasser {{ limit }} caractères.')]
     public ?string $email = null;
 

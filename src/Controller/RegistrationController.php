@@ -61,7 +61,7 @@ final class RegistrationController extends AbstractController
                     ], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
                 }
 
-                $this->addFlash('success', \sprintf('Bienvenue %s, votre compte a bien été créé.', $user->getFirstName()));
+                $this->addFlash('success', \sprintf('Bienvenue %s, votre compte a bien été créé. Un email de confirmation vous a été envoyé : confirmez votre adresse pour pouvoir commander.', $user->getFirstName()));
 
                 return $this->security->login($user, 'form_login', 'main') ?? $this->redirectToRoute('app_account');
             }

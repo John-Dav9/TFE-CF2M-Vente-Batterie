@@ -1,0 +1,3 @@
+symfonycasts_verify_email:
+    # Lien de vérification valable 1 heure
+    lifetime: 3600

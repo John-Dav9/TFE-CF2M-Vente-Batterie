@@ -572,3 +572,12 @@ img { max-width: 100%; height: auto; display: block; }
 .gateway__btn--failure { background: var(--rouge); }
 .gateway__btn--failure:hover { background: #701f06; }
 .gateway__back { margin: var(--e5) 0 0; }
+
+/* Pied de page : liens légaux */
+.site-footer__links { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e3); }
+.site-footer__links a { color: #fff; text-decoration: underline; }
+
+/* Pages légales et page de démonstration */
+.legal { max-width: 52rem; }
+.legal h2 { margin-top: var(--e4); }
+.legal .a-completer { background: var(--jaune); color: #1d1135; padding: 0 .35em; border-radius: 4px; font-weight: 700; }

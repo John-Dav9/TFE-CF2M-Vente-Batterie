@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\Order;
 use App\Payment\PaymentOutcome;
+use App\Security\Attribute\RequireVerifiedEmail;
 use App\Security\Voter\OrderVoter;
 use App\Service\PaymentService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -21,6 +22,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * Passerelle bancaire simulée : trois boutons déclenchent l'issue du paiement (sandbox).
  */
 #[IsGranted('ROLE_USER')]
+#[RequireVerifiedEmail]
 final class FakePaymentController extends AbstractController
 {
     /** Segment d'URL -> issue du paiement. */

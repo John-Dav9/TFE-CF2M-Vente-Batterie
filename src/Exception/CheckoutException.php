@@ -12,6 +12,7 @@ final class CheckoutException extends \DomainException
     public const EMPTY_CART = 'empty_cart';
     public const CART_CHANGED = 'cart_changed';
     public const BLOCKED = 'blocked';
+    public const EMAIL_NOT_VERIFIED = 'email_not_verified';
 
     private function __construct(string $message, private readonly string $reason)
     {
@@ -31,6 +32,11 @@ final class CheckoutException extends \DomainException
     public static function blocked(string $message): self
     {
         return new self($message, self::BLOCKED);
+    }
+
+    public static function emailNotVerified(): self
+    {
+        return new self('Vérifiez votre adresse email avant de passer commande.', self::EMAIL_NOT_VERIFIED);
     }
 
     public function getReason(): string
