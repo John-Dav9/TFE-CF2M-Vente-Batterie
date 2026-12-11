@@ -11,6 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install -j"$(nproc)" intl pdo_mysql zip gd \
     && rm -rf /var/lib/apt/lists/*
 
+# pcov : mesure de couverture (plus léger que Xdebug). Chargé mais désactivé par défaut
+# (pcov.enabled=0 dans zz-dev.ini) : activé à la demande, voir `composer coverage`.
+RUN pecl install pcov && docker-php-ext-enable pcov
+
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-dev.ini
 

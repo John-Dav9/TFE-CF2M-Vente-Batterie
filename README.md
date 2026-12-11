@@ -23,6 +23,8 @@ Choix de la famille ou des sortes d'instruments :
 
 # E-Commerce Sandbox (Symfony 7.4 LTS)
 
+[![CI](https://github.com/John-Dav9/TFE-CF2M-Vente-Batterie/actions/workflows/ci.yml/badge.svg)](https://github.com/John-Dav9/TFE-CF2M-Vente-Batterie/actions/workflows/ci.yml)
+
 **Objectif** : Présentation d'une famille d'instruments de musique [Batterie et percussions] Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
 L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
 
@@ -67,10 +69,11 @@ docker compose exec -u app php php bin/phpunit                        # tests
 
 - [Vue d'ensemble de l'architecture](docs/architecture/overview.md) : stack, découpage de `src/`, parcours client, workflow `order_process`, back-office, sécurité, Messenger.
 - [Schéma de la base de données](docs/architecture/database-schema.md) : tables, types, clés, `ON DELETE`, diagramme.
-- [Stack Docker de développement](docs/devops/docker-setup.md) : services, démarrage, commandes courantes, base de test, dépannage.
+- [Stack Docker de développement](docs/devops/docker-setup.md) : services, démarrage, commandes courantes, base de test, couverture pcov, dépannage.
+- [Intégration continue GitHub Actions](docs/devops/github-actions.md) : déclencheurs, jobs `qualite` et `tests`, couverture, Dependabot, reproduction locale, échecs.
 - Décisions d'architecture : [ADR 0001 (modèle de données)](docs/architecture/decisions/0001-modele-de-donnees.md), [ADR 0002 (panier)](docs/architecture/decisions/0002-panier.md), [ADR 0003 (commande et workflow)](docs/architecture/decisions/0003-commande-workflow.md), [ADR 0004 (back-office)](docs/architecture/decisions/0004-back-office.md).
 - Suivi du projet : [PLAN.md](PLAN.md) et `.claude/MEMORY.md` (point de reprise, décisions, points ouverts).
 
 ## Statut
 
-Étapes 0 à 11 réalisées (catalogue, authentification, panier, commande, paiement factice, back-office). Étape 12 (qualité, sécurité, documentation) en cours. Les déploiements (CI GitHub Actions, VPS de préproduction) et la traduction ne sont pas encore faits.
+Étapes 0 à 12 réalisées (catalogue, authentification, panier, commande, paiement factice, back-office, qualité, sécurité, documentation). Étape 13 (CI GitHub Actions et préproduction) en cours : la CI GitHub Actions est écrite (PR 13a, en cours de revue) ; comptes et pages légales, durcissement et déploiement sur le VPS de préproduction restent à faire. La traduction n'est pas encore faite.

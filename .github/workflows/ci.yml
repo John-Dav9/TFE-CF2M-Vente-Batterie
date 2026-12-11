@@ -1,0 +1,180 @@
+# Intégration continue (préproduction) : qualité statique + tests sur base MariaDB éphémère.
+# Aucun secret requis : les identifiants de la base ci-dessous sont factices et propres au job.
+name: CI
+
+# Branches de fonctionnalité : contrôlées par la pull request (évite la double exécution push + PR).
+# main : contrôlée à chaque push (fusion), base du déploiement de préproduction (ADR 0005).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Droits minimaux par défaut (aucun job n'écrit sur le dépôt).
+permissions:
+  contents: read
+
+# Une seule exécution par branche / PR : les exécutions obsolètes sont annulées.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PHP_VERSION: '8.5'
+  # Extensions de l'image de dev (docker/php/Dockerfile) ; opcache est intégré au cœur de PHP 8.5.
+  PHP_EXTENSIONS: intl, pdo_mysql, gd, zip, mbstring, ctype, iconv
+
+jobs:
+  qualite:
+    name: Qualité (lint, audit, PHPStan, CS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installer PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+          ini-values: memory_limit=1G
+
+      - name: Vérifier la prise en charge de WebP par GD
+        run: |
+          php -r 'if (!gd_info()["WebP Support"]) { fwrite(STDERR, "GD sans WebP\n"); exit(1); }'
+
+      - name: Repérer le cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-
+
+      - name: Valider composer.json
+        run: composer validate --strict --no-check-publish
+
+      - name: Installer les dépendances
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Audit de sécurité des dépendances (Composer)
+        run: composer audit --locked
+
+      - name: Audit des dépendances JavaScript (importmap)
+        run: php bin/console importmap:audit
+
+      - name: Lint du conteneur
+        run: php bin/console lint:container
+
+      - name: Lint Twig
+        run: php bin/console lint:twig templates/
+
+      - name: Lint YAML
+        run: php bin/console lint:yaml config/
+
+      - name: Valider le mapping Doctrine
+        run: php bin/console doctrine:schema:validate --skip-sync
+
+      - name: Préparer le conteneur de test pour PHPStan
+        run: APP_ENV=test php bin/console cache:warmup
+
+      - name: PHPStan
+        run: composer phpstan -- --no-progress --error-format=github
+
+      - name: PHP-CS-Fixer
+        run: composer cs-check
+
+  tests:
+    name: Tests (PHPUnit + couverture)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          # Identifiants factices, base éphémère détruite avec le job.
+          # Doctrine ajoute « _test » au nom de base en environnement test (app -> app_test).
+          MARIADB_DATABASE: app_test
+          MARIADB_USER: app
+          MARIADB_PASSWORD: ci_password
+          MARIADB_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 30s
+    env:
+      # Remplace le DATABASE_URL de .env (hôte « database » du compose de dev).
+      DATABASE_URL: mysql://app:ci_password@127.0.0.1:3306/app?serverVersion=11.4.0-MariaDB&charset=utf8mb4
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installer PHP (avec pcov)
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: pcov
+          tools: composer:v2
+          ini-values: memory_limit=1G, pcov.directory=src
+
+      - name: Repérer le cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-
+
+      - name: Installer les dépendances
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Migrations sur la base de test
+        run: php bin/console doctrine:migrations:migrate -n --env=test
+
+      - name: Migrations et mapping synchronisés
+        run: php bin/console doctrine:schema:validate --env=test
+
+      - name: PHPUnit avec couverture (sans seuil bloquant)
+        run: |
+          mkdir -p var/coverage
+          php bin/phpunit --coverage-text=var/coverage/coverage.txt --coverage-clover=var/coverage/clover.xml
+
+      - name: Résumé de la couverture
+        if: always()
+        run: |
+          if [ -f var/coverage/coverage.txt ]; then
+            {
+              echo '### Couverture (informative, sans seuil)'
+              echo '```'
+              sed 's/\x1b\[[0-9;]*m//g' var/coverage/coverage.txt | head -8
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publier le rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: couverture
+          path: var/coverage/
+          if-no-files-found: ignore
+          retention-days: 14
