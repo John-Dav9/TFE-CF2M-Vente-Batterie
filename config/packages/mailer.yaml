@@ -1,3 +1,8 @@
 framework:
     mailer:
-        dsn: '%env(MAILER_DSN)%'
+        # Deux transports nommés : « main » (relais réel, ex. Resend en préproduction) et « demo »
+        # (Mailpit) ; le premier est le transport par défaut. Le choix se fait par l'en-tête
+        # X-Transport, posé par DemoRecipientTransportSubscriber pour les adresses @demo.test.
+        transports:
+            main: '%env(MAILER_DSN)%'
+            demo: '%env(DEMO_MAILER_DSN)%'

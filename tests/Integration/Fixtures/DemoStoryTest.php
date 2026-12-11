@@ -107,4 +107,32 @@ final class DemoStoryTest extends KernelTestCase
             self::assertNotContains('ROLE_ADMIN', $client->getRoles(), 'Un client ne doit pas être administrateur.');
         }
     }
+
+    public function testTousLesComptesDeDemoPortentLeMarqueurRoleDemoEtSontVerifies(): void
+    {
+        $utilisateurs = $this->em->getRepository(User::class)->findAll();
+
+        self::assertCount(4, $utilisateurs, 'La démo contient un administrateur et trois clients.');
+        foreach ($utilisateurs as $utilisateur) {
+            self::assertContains('ROLE_DEMO', $utilisateur->getRoles(), $utilisateur->getEmail().' doit porter ROLE_DEMO.');
+            self::assertTrue($utilisateur->isDemo(), $utilisateur->getEmail().' doit être reconnu comme compte de démo.');
+            self::assertTrue($utilisateur->isVerified(), $utilisateur->getEmail().' doit pouvoir commander sans vérification.');
+        }
+    }
+
+    public function testLAdministrateurDeDemoConserveTousSesRoles(): void
+    {
+        $admin = $this->em->getRepository(User::class)->findOneBy(['email' => 'admin@demo.test']);
+
+        self::assertEqualsCanonicalizing(['ROLE_ADMIN', 'ROLE_DEMO', 'ROLE_USER'], $admin->getRoles());
+        self::assertTrue($admin->isAdmin());
+    }
+
+    public function testLeMarqueurRoleDemoNAccordeAucunDroitAUnClient(): void
+    {
+        $claire = $this->em->getRepository(User::class)->findOneBy(['email' => 'claire@demo.test']);
+
+        self::assertEqualsCanonicalizing(['ROLE_DEMO', 'ROLE_USER'], $claire->getRoles());
+        self::assertFalse($claire->isAdmin());
+    }
 }

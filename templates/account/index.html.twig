@@ -5,6 +5,13 @@
 {% block body %}
     <h1>Mon compte</h1>
 
+    {% if not app.user.verified %}
+        <div class="flash flash--error" role="status">
+            Votre adresse email n'est pas encore confirmée : vous ne pouvez pas commander tant qu'elle ne l'est pas.
+            <a href="{{ path('app_verify_email_pending') }}">Confirmer mon adresse</a>
+        </div>
+    {% endif %}
+
     <dl class="account panel">
         <dt>Nom</dt>
         <dd>{{ app.user.firstName }} {{ app.user.lastName }}</dd>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Confirmez votre adresse email</title></head>
+<body style="margin:0;padding:24px;background:#fff8ee;font-family:Nunito,Arial,sans-serif;color:#1f1b3a;">
+    <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:18px;border-top:6px solid #5a2bd9;padding:24px;">
+        <h1 style="margin:0 0 8px;font-family:Fredoka,Arial,sans-serif;font-size:24px;color:#4527a0;">Rythme &amp; Frappe</h1>
+        <p style="margin:0 0 16px;">Bonjour, pour finaliser votre compte, confirmez votre adresse email.</p>
+        <p style="margin:0 0 24px;">
+            <a href="{{ signedUrl }}" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#5a2bd9;color:#ffffff;font-weight:bold;text-decoration:none;">Confirmer mon adresse email</a>
+        </p>
+        <p style="margin:0 0 8px;color:#5b6078;font-size:14px;">Ce lien est valable jusqu'au {{ expiresAt|date('d/m/Y à H:i') }}. Vous pourrez en demander un nouveau depuis votre compte.</p>
+        <p style="margin:0;color:#5b6078;font-size:14px;">Si vous n'êtes pas à l'origine de cette inscription, ignorez simplement ce message.</p>
+        <p style="margin:24px 0 0;color:#5b6078;font-size:14px;">Boutique de démonstration : aucun paiement réel n'est effectué.</p>
+    </div>
+</body>
+</html>

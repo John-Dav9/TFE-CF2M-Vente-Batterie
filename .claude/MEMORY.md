@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-11** — Branche `feature/18-ci-preprod`. Étape 13 en cours (ADR 0005 acceptée, 4 PR). PR 13a faite : CI GitHub Actions (`qualite` + `tests` MariaDB 11.4, couverture pcov sans seuil), Dependabot, pcov dans l'image de dev ; 503 tests verts, couverture lignes 96,2 %. Premier passage réel de la CI à surveiller après le push. Prochaine PR : 13b `feature/19-comptes` (vérification d'email, mot de passe oublié, pages légales, `ROLE_DEMO`, Resend, lots L3 à L7). Infos VPS / domaine / GitHub / mentions légales demandées à l'utilisateur pour la 13d.
+- **2026-12-11** — Branche `feature/19-comptes`. Étape 13 en cours (ADR 0005, 4 PR). PR 13a fusionnée (CI verte sur GitHub). PR 13b faite : vérification d'email avant commande, mot de passe oublié, pages légales (contenu `[À COMPLÉTER]`), `/demo` (`APP_DEMO_MODE`), `ROLE_DEMO` marqueur, Resend + transport `demo` pour `@demo.test` ; 599 tests verts, 0 dépréciation. Commit local `cb36975` au message erroné (celui de la 13a) à corriger par `--amend` avant push. Prochaine PR : 13c `feature/20-durcissement` (lots L8 à L10) ; puis refonte DRUMORA prévue par une autre session ; infos VPS / domaine / mentions légales toujours attendues pour la 13d.
 
 ## À faire
 
@@ -67,7 +67,11 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Durcissement (ADR 0005, validé le 2026-12-11) : limiteurs `checkout`, `payment`, `verification_email`, `password_reset` ; expiration des `pending_payment` après 24 h (Scheduler toutes les 15 min → `PendingOrderExpirer` → `OrderService::cancel()`, commande `app:orders:expire-pending`) ; Vich `UniqidNamer` + réencodage GD au `pre_upload` ; canaux `payment` et `audit` (`OrderAuditSubscriber`, auteur = UUID ou `système`) ; CSP par `nelmio/security-bundle` (nonces, Report-Only puis appliquée) ; `trusted_proxies` = sous-réseau Docker fixe, sans `x-forwarded-host` ; ports de dev sur `127.0.0.1` (2026-12-11).
 - Emails (ADR 0005, validé le 2026-12-11) : **Resend** via `symfony/resend-mailer` 7.4 (`MAILER_DSN=resend+api://CLE@default`, repli `resend+smtp://`), domaine vérifié dans Resend (DKIM `resend._domainkey`, SPF + MX sur `send.<domaine>`, DMARC `p=none`), plan gratuit ~100 / jour à revérifier ; `@demo.test` routés (`X-Transport: demo`) vers **Mailpit protégé** sur `mail.<domaine>` (basic auth Caddy) ; Mailpit seul public écarté (2026-12-11).
 
+- Refonte graphique (2026-12-11) : nouvelle identité **DRUMORA** (« L'essence du rythme. ») selon `DRUMORA_Charte_graphique.pdf` v1.0 et la maquette Figma `W0srZwt77DjjdCNUlN6XNM` (accueil V2 `5:2`, logo vectoriel simplifié `17:2` « DRUMORA — Logo » / monogramme `17:3`, favicon `17:374`, design system `1:696`) ; remplace « Rythme & Frappe » et l'identité violette Fredoka / Nunito. Couleurs : carbone `#141416` (navigation, titres), orange `#FF6933` (actions, accents ; token de référence), ivoire `#F5F3EF` (fonds éditoriaux), blanc (surfaces), gris `#777780` (texte secondaire) ; texte carbone sur orange (pas de blanc sur orange en petit texte). Polices : Space Grotesk Bold (titres ; hero 64–88, H1 40–56, H2 28–36 px), Inter 400/600/700 (texte 16, libellé 14, légende 12 px). Bouton principal orange / texte carbone, secondaire contour carbone ; grille 8 px, marges 64 px (bureau) / 24 px (mobile), sections 64–96 px, rayons 4–8 px ; focus visible, cibles ≥ 44 px. Logo horizontal ≥ 160 px, monogramme ≥ 24 px, slogan omis en petit. À faire **après l'étape 13b**, sur une branche dédiée créée par l'utilisateur depuis `main`.
+
 ## Points ouverts
+
+- Refonte DRUMORA : disponibilité juridique du nom non vérifiée (signalé par la charte) ; nuances d'orange des images Figma à harmoniser sur `#FF6933`.
 
 - `imagick` non installé (PECL incertain sur PHP 8.5) : `gd` avec webp suffit pour LiipImagine ; à réévaluer si besoin.
 - Image Mailpit en `axllent/mailpit:latest` : à épingler sur une version précise (reproductibilité, CI).
@@ -93,3 +97,6 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - `compose.yaml` : identifiants MariaDB « surchargeables » mais `DATABASE_URL` figé dans `.env` → changer `MARIADB_PASSWORD` casse l'application (`devops`, étape 13).
 - PHPStan niveau 9 : ~30 erreurs `mixed` (factories Foundry) — envisageable plus tard.
 - CI (PR 13a) : image `mariadb:11.4` du service non épinglée par empreinte ; `compose.yaml` hors du suivi Dependabot (seul `docker/php`) ; `actionlint` jamais exécuté ; `importmap:audit` et `composer audit` dépendent du réseau (fragilité possible).
+- Base `app_test` : trouvée désynchronisée (migrations récentes absentes) par `verificateur` avant sa suite, resynchronisée pendant la suite ; cause non identifiée (bootstrap / `ResetDatabase` Foundry ?) — à surveiller, en plus du risque de suites parallèles.
+- Image de prod `--no-dev` (13d) : `config/services.yaml` charge tout `src/`, y compris `src/Story` et `src/Factory` (Foundry en dev) → à exclure ou conditionner ; `app.demo_password` (`config/services.yaml`) doit rester égal à `UserStory::MOT_DE_PASSE`.
+- Bandeau « site de démonstration » lié à `APP_FAKE_PAYMENT_ENABLED` / `APP_DEMO_MODE` : non fait (13c ou 13d).

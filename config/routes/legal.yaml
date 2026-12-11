@@ -1,0 +1,21 @@
+# Pages légales statiques (gabarits Twig servis par TemplateController, aucun contrôleur à écrire)
+app_legal_terms:
+    path: /conditions-generales
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    methods: [GET]
+    defaults:
+        template: legal/terms.html.twig
+
+app_legal_privacy:
+    path: /confidentialite
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    methods: [GET]
+    defaults:
+        template: legal/privacy.html.twig
+
+app_legal_notice:
+    path: /mentions-legales
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    methods: [GET]
+    defaults:
+        template: legal/notice.html.twig

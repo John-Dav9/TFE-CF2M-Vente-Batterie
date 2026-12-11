@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Email envoyé{% endblock %}
+
+{% block body %}
+    <h1>Consultez vos emails</h1>
+
+    <section class="panel">
+        <p>Si un compte correspond à l'adresse saisie, un email contenant un lien de réinitialisation vient de lui être envoyé. Le lien est valable {{ lifetime_in_minutes }} minutes.</p>
+        <p>Rien reçu ? Vérifiez vos courriers indésirables ou refaites une demande dans une heure.</p>
+        <p><a href="{{ path('app_login') }}">Retour à la connexion</a></p>
+    </section>
+{% endblock %}

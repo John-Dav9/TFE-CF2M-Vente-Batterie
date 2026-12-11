@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Conditions générales{% endblock %}
+
+{% block body %}
+    <article class="legal">
+        <h1>Conditions générales d'utilisation</h1>
+        <p><em>Dernière mise à jour : à compléter par l'éditeur.</em></p>
+
+        <h2>1. Objet : un site de démonstration</h2>
+        <p>Rythme &amp; Frappe est un <strong>site de démonstration technique</strong> (projet de formation). Aucun produit n'est réellement vendu ni expédié, et <strong>aucun paiement réel n'est possible</strong> : la passerelle de paiement est factice et ne contacte aucune banque. Ne saisissez jamais de véritables coordonnées bancaires.</p>
+
+        <h2>2. Éditeur</h2>
+        <p>Le site est édité par <span class="a-completer">{{ legal.publisher }}</span>. Voir les <a href="{{ path('app_legal_notice') }}">mentions légales</a>.</p>
+
+        <h2>3. Compte</h2>
+        <p>La création d'un compte exige une adresse email valide, que vous devez confirmer par un lien envoyé par email avant de passer commande. Vous êtes responsable de la confidentialité de votre mot de passe. Les comptes de démonstration (adresses en <code>@demo.test</code>) sont publics : toute modification qui y est faite est visible de tous et effacée chaque nuit.</p>
+
+        <h2>4. Commandes</h2>
+        <p>Les commandes passées sur ce site sont fictives. Les prix, stocks et produits sont des données d'exemple. Aucune livraison n'aura lieu et aucun contrat de vente n'est conclu.</p>
+
+        <h2>5. Usage acceptable</h2>
+        <p>Il est interdit de tenter de perturber le service, d'y téléverser des contenus illicites ou de saisir les données d'un tiers. Pour signaler un abus : <span class="a-completer">{{ legal.contact_email }}</span>.</p>
+
+        <h2>6. Données personnelles</h2>
+        <p>Le traitement de vos données est décrit dans la <a href="{{ path('app_legal_privacy') }}">politique de confidentialité</a>.</p>
+
+        <h2>7. Responsabilité</h2>
+        <p>Le site est fourni « en l'état », sans garantie de disponibilité ni de conservation des données, qui sont effacées régulièrement. L'éditeur peut modifier ou suspendre le service à tout moment.</p>
+
+        <h2>8. Droit applicable</h2>
+        <p>Droit applicable et juridiction compétente : <span class="a-completer">[À COMPLÉTER : droit et juridiction]</span>.</p>
+    </article>
+{% endblock %}

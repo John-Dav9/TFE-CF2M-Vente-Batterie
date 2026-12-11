@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Confidentialité{% endblock %}
+
+{% block body %}
+    <article class="legal">
+        <h1>Politique de confidentialité</h1>
+        <p><em>Dernière mise à jour : à compléter par l'éditeur.</em></p>
+
+        <p>Rythme &amp; Frappe est un site de démonstration : aucune vente réelle n'a lieu et les données sont <strong>effacées régulièrement</strong> (remise à zéro nocturne de la base de démonstration).</p>
+
+        <h2>Responsable du traitement</h2>
+        <p><span class="a-completer">{{ legal.publisher }}</span> — contact : <span class="a-completer">{{ legal.contact_email }}</span>.</p>
+
+        <h2>Données traitées et finalités</h2>
+        <ul>
+            <li><strong>Compte</strong> : adresse email, prénom, nom, mot de passe (conservé uniquement sous forme hachée), statut de vérification de l'email. Finalité : vous authentifier et gérer votre espace client.</li>
+            <li><strong>Commandes</strong> : lignes de commande (copie du nom, de l'image et du prix des produits), adresse de livraison saisie, statut, dates. Finalité : simuler le processus de commande. Aucune donnée bancaire n'est collectée : le paiement est factice.</li>
+            <li><strong>Emails transactionnels</strong> : vérification de l'adresse, réinitialisation du mot de passe, confirmation de paiement, d'expédition ou de remboursement.</li>
+            <li><strong>Journaux techniques</strong> : adresse IP, date et actions sensibles (connexions, transitions de commande, actions d'administration), pour la sécurité et la détection d'abus.</li>
+        </ul>
+
+        <h2>Destinataires et sous-traitants</h2>
+        <ul>
+            <li><strong>Resend</strong> : sous-traitant chargé de l'envoi des emails (vérification, réinitialisation, commandes) ; il reçoit l'adresse du destinataire et le contenu du message.</li>
+            <li><strong>Hébergeur</strong> : <span class="a-completer">{{ legal.host }}</span>.</li>
+        </ul>
+        <p>Les emails adressés aux comptes de démonstration (<code>@demo.test</code>) ne quittent pas l'infrastructure du site.</p>
+
+        <h2>Cookies</h2>
+        <p>Seuls des cookies <strong>strictement nécessaires</strong> sont utilisés : session (panier, connexion) et, si vous le demandez, cookie de connexion persistante d'une semaine. Les polices sont hébergées localement et aucun traceur, outil de mesure d'audience ou publicité n'est utilisé : aucun bandeau de consentement n'est donc nécessaire.</p>
+
+        <h2>Durée de conservation</h2>
+        <p>Les données de la démonstration sont supprimées lors de la remise à zéro nocturne. Les journaux techniques sont conservés <span class="a-completer">[À COMPLÉTER : durée]</span>.</p>
+
+        <h2>Vos droits</h2>
+        <p>Vous pouvez demander l'accès, la rectification ou l'effacement de vos données, ou vous opposer à leur traitement, en écrivant à <span class="a-completer">{{ legal.contact_email }}</span>. Vous pouvez aussi introduire une réclamation auprès de l'autorité de protection des données compétente <span class="a-completer">[À COMPLÉTER : autorité]</span>.</p>
+    </article>
+{% endblock %}

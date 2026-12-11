@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mentions légales{% endblock %}
+
+{% block body %}
+    <article class="legal">
+        <h1>Mentions légales</h1>
+
+        <h2>Éditeur</h2>
+        <p><span class="a-completer">{{ legal.publisher }}</span></p>
+        <p>Rythme &amp; Frappe est un site de démonstration technique (projet de formation) : aucun produit n'est réellement vendu et les paiements sont factices.</p>
+
+        <h2>Contact et signalement d'un abus</h2>
+        <p><span class="a-completer">{{ legal.contact_email }}</span></p>
+        <p>Pour signaler un contenu illicite ou un abus (par exemple dans la démonstration publique, où les comptes de démonstration sont accessibles à tous), écrivez à cette adresse en précisant l'adresse de la page concernée.</p>
+
+        <h2>Directeur de la publication</h2>
+        <p><span class="a-completer">[À COMPLÉTER : directeur de la publication]</span></p>
+
+        <h2>Hébergeur</h2>
+        <p><span class="a-completer">{{ legal.host }}</span></p>
+
+        <h2>Envoi des emails</h2>
+        <p>Les emails du site sont envoyés par l'intermédiaire de Resend (voir la <a href="{{ path('app_legal_privacy') }}">politique de confidentialité</a>).</p>
+
+        <h2>Propriété intellectuelle</h2>
+        <p>Les images des produits de démonstration sont générées automatiquement. Les polices Fredoka et Nunito sont diffusées sous licence SIL OFL.</p>
+    </article>
+{% endblock %}

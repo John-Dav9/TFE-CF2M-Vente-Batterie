@@ -125,6 +125,22 @@ final class CheckoutServiceTest extends KernelTestCase
         self::assertSame(3998, $relue->getTotalInCents(), 'Le total de la commande ne bouge pas.');
     }
 
+    public function testUtilisateurNonVerifieLeveEmailNotVerifiedSansCommandeNiViderLePanier(): void
+    {
+        $client = UserFactory::new()->unverified()->create();
+        $this->panier()->add($this->produit()->getId(), 1);
+        $empreinte = $this->checkout()->currentCart()->fingerprint();
+
+        try {
+            $this->checkout()->placeOrder($client, $this->adresse(), $empreinte);
+            self::fail('CheckoutException attendue pour un email non vérifié.');
+        } catch (CheckoutException $e) {
+            self::assertSame(CheckoutException::EMAIL_NOT_VERIFIED, $e->getReason());
+        }
+        self::assertSame(0, $this->nombreDeCommandes(), 'Aucune commande ne doit être créée.');
+        self::assertSame(1, $this->panier()->countItems(), 'Le panier doit rester intact.');
+    }
+
     public function testPanierVideLeveEmptyCart(): void
     {
         $client = UserFactory::createOne();

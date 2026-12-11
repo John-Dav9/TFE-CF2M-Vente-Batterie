@@ -727,3 +727,23 @@ ci: workflow GitHub Actions (qualité, tests MariaDB, couverture pcov), Dependab
 ```
 
 ---
+
+### 34. PR 13b (comptes)
+
+**Prompt / commande**
+
+> branche créée
+
+(puis « ok »)
+
+**Réponse de Claude**
+
+CI de la PR 13a verte sur GitHub (PR et `main`). PR 13b : `dev-symfony` (vérification d'email, mot de passe oublié), `migrations` (`is_verified`, `reset_password_request`), `dev-symfony` (pages légales, `/demo`, `ROLE_DEMO`, Resend, transport `demo`, refus de `@demo.test`), `testeur` (+96 tests), `dev-symfony` (dépréciation corrigée), `verificateur` : OK, 599 tests, 0 dépréciation. Signalé : le travail a été commité en local avec le message de la 13a, à corriger par `git commit --amend` avant le push.
+
+Message de commit proposé :
+
+```
+feat: vérification d'email avant commande, mot de passe oublié, pages légales, page /demo, ROLE_DEMO et transport email demo (Resend)
+```
+
+---

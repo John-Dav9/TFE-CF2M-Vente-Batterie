@@ -35,7 +35,17 @@ final class UserFactory extends PersistentObjectFactory
             // Mot de passe en clair factice : haché à l'instanciation.
             'password' => 'mot-de-passe-factice',
             'roles' => [],
+            // Comptes vérifiés par défaut (les comptes de démo et la plupart des tests commandent) ; voir unverified().
+            'isVerified' => true,
         ];
+    }
+
+    /**
+     * Compte dont l'adresse email n'est pas encore vérifiée.
+     */
+    public function unverified(): static
+    {
+        return $this->with(['isVerified' => false]);
     }
 
     protected function initialize(): static
@@ -43,6 +53,10 @@ final class UserFactory extends PersistentObjectFactory
         return $this->instantiateWith(function (array $attributes): User {
             $user = (new User($attributes['email'], $attributes['firstName'], $attributes['lastName']))
                 ->setRoles($attributes['roles']);
+
+            if ($attributes['isVerified']) {
+                $user->markEmailVerified();
+            }
 
             return $user->setPassword($this->passwordHasher->hashPassword($user, $attributes['password']));
         });

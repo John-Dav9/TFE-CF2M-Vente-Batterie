@@ -45,12 +45,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 100)]
+    #[Assert\Regex(pattern: '/^[\p{L}\p{M}\' .-]+$/u', message: 'Le prénom ne peut contenir que des lettres, espaces, apostrophes, points et tirets.')]
     private string $firstName;
 
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 100)]
+    #[Assert\Regex(pattern: '/^[\p{L}\p{M}\' .-]+$/u', message: 'Le nom ne peut contenir que des lettres, espaces, apostrophes, points et tirets.')]
     private string $lastName;
+
+    /** Adresse email prouvée (lien signé ou réinitialisation de mot de passe) : jamais modifiable librement. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $isVerified = false;
 
     /** @var Collection<int, Order> */
     #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'customer')]
@@ -124,6 +130,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             $roles[] = 'ROLE_ADMIN';
         }
         $this->roles = $roles;
+
+        return $this;
+    }
+
+    /**
+     * Compte de démonstration (marqueur ROLE_DEMO, sans effet sur les droits) : exclu de la réinitialisation du mot de passe.
+     */
+    public function isDemo(): bool
+    {
+        return \in_array('ROLE_DEMO', $this->roles, true);
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->isVerified;
+    }
+
+    /**
+     * Seule voie d'écriture : l'appelant a établi la preuve de possession de la boîte email.
+     */
+    public function markEmailVerified(): static
+    {
+        $this->isVerified = true;
 
         return $this;
     }

@@ -1,5 +1,11 @@
 twig:
     file_name_pattern: '*.twig'
+    globals:
+        # Informations de l'éditeur des pages légales (variables d'environnement, marqueurs « À COMPLÉTER » par défaut)
+        legal:
+            publisher: '%env(LEGAL_PUBLISHER)%'
+            contact_email: '%env(LEGAL_CONTACT_EMAIL)%'
+            host: '%env(LEGAL_HOST)%'
 
 when@test:
     twig:

@@ -26,6 +26,32 @@ final class AdminUserTest extends AdminWebTestCase
         self::assertFalse($relu->isAdmin(), 'Le rôle ne doit pas changer sans case cochée.');
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function nomsRefusesEnBackOffice(): iterable
+    {
+        yield 'prénom avec balise' => ['User[firstName]', '<script>alert(1)</script>'];
+        yield 'prénom avec url' => ['User[firstName]', 'http://x.y'];
+        yield 'nom avec chiffres' => ['User[lastName]', 'Dupont2'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('nomsRefusesEnBackOffice')]
+    public function testLeNomSuspectEstRefuseEnEdition(string $champ, string $valeur): void
+    {
+        $this->connecterAdmin();
+        $client = UserFactory::createOne(['firstName' => 'Ancien', 'lastName' => 'Nom']);
+
+        $crawler = $this->client->request('GET', '/admin/utilisateurs/'.$client->getId().'/edit');
+        $form = $crawler->filter('form[name="User"]')->form([$champ => $valeur]);
+        $this->client->submit($form);
+
+        self::assertResponseStatusCodeSame(422, 'Un nom ne respectant pas la regex doit être refusé aussi en back-office.');
+        $relu = $this->relire(User::class, $client->getId());
+        self::assertSame('Ancien', $relu->getFirstName());
+        self::assertSame('Nom', $relu->getLastName());
+    }
+
     public function testPromotionDUnAutreUtilisateur(): void
     {
         $this->connecterAdmin();
