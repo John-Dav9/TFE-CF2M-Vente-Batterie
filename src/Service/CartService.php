@@ -131,14 +131,14 @@ final class CartService
             if (null === $product || !$product->isAvailable()) {
                 $notices[] = null === $product
                     ? "Un produit n'est plus disponible et a été retiré de votre panier."
-                    : sprintf('« %s » n\'est plus disponible et a été retiré de votre panier.', $product->getName());
+                    : \sprintf('« %s » n\'est plus disponible et a été retiré de votre panier.', $product->getName());
 
                 continue;
             }
 
             $max = $this->maxFor($product);
             if ($quantity > $max) {
-                $notices[] = sprintf('La quantité de « %s » a été limitée à %d.', $product->getName(), $max);
+                $notices[] = \sprintf('La quantité de « %s » a été limitée à %d.', $product->getName(), $max);
                 $quantity = $max;
             }
 
@@ -176,7 +176,7 @@ final class CartService
             throw CartException::outOfStock($product->getName());
         }
 
-        if (!isset($content[$id]) && count($content) >= self::MAX_LINES) {
+        if (!isset($content[$id]) && \count($content) >= self::MAX_LINES) {
             throw CartException::cartFull(self::MAX_LINES);
         }
 
@@ -229,20 +229,20 @@ final class CartService
     {
         $raw = $this->readSession()?->get(self::SESSION_KEY);
 
-        if (!is_array($raw)) {
+        if (!\is_array($raw)) {
             return [];
         }
 
         $content = [];
         foreach ($raw as $id => $quantity) {
-            $normalized = is_string($id) ? $this->tryNormalizeId($id) : null;
+            $normalized = \is_string($id) ? $this->tryNormalizeId($id) : null;
 
-            if (null === $normalized || !is_int($quantity) || $quantity < 1 || $quantity > self::MAX_QUANTITY_PER_LINE) {
+            if (null === $normalized || !\is_int($quantity) || $quantity < 1 || $quantity > self::MAX_QUANTITY_PER_LINE) {
                 continue;
             }
 
             $content[$normalized] = $quantity;
-            if (count($content) >= self::MAX_LINES) {
+            if (\count($content) >= self::MAX_LINES) {
                 break;
             }
         }

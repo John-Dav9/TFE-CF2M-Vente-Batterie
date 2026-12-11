@@ -17,7 +17,7 @@ final class DemoCatalog
      * @return list<array{
      *     name: string,
      *     description: string,
-     *     color: array{int, int, int},
+     *     color: array{int<0, 255>, int<0, 255>, int<0, 255>},
      *     subs: list<array{name: string, description: string, products: list<array{0: string, 1: string, 2: int, 3: int, 4: string, 5?: bool}>}>
      * }>
      */

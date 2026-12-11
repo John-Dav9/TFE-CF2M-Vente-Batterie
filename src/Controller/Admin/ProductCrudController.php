@@ -34,12 +34,15 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\Constraints\LessThanOrEqual;
 use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Component\Validator\Constraints\PositiveOrZero;
 use Vich\UploaderBundle\Form\Type\VichImageType;
 
 /**
  * Produits (ADR 0004, décision 3) : jamais supprimés (désactivation), stock ajusté par variation relative.
+ *
+ * @extends AbstractCrudController<Product>
  */
 #[IsGranted('ROLE_ADMIN')]
 #[AdminRoute('/produits', name: 'product')]
@@ -137,7 +140,7 @@ final class ProductCrudController extends AbstractCrudController
         if (Crud::PAGE_NEW === $pageName) {
             // Stock initial lu par empty_data (pas de setter sur l'entité).
             yield IntegerField::new('stock', 'Stock initial')
-                ->setFormTypeOptions(['mapped' => false, 'required' => true, 'data' => 0, 'constraints' => [new NotNull(), new PositiveOrZero()]]);
+                ->setFormTypeOptions(['mapped' => false, 'required' => true, 'data' => 0, 'constraints' => [new NotNull(), new PositiveOrZero(), new LessThanOrEqual(100_000)]]);
         } elseif (Crud::PAGE_EDIT !== $pageName) {
             // Sur un produit existant : affiché seulement, modifié par « Ajuster le stock ».
             yield IntegerField::new('stock', 'Stock');
@@ -155,6 +158,9 @@ final class ProductCrudController extends AbstractCrudController
 
     /**
      * Variation relative du stock (ADR 0004) : sous le verrou du paiement, jamais d'écrasement.
+     */
+    /**
+     * @param AdminContext<Product> $context
      */
     #[AdminRoute('/{entityId}/stock', name: 'stock', options: ['methods' => ['GET', 'POST']])]
     public function adjustStock(AdminContext $context, Request $request): Response
@@ -178,11 +184,11 @@ final class ProductCrudController extends AbstractCrudController
         if ($form->isSubmitted() && $form->isValid() && null !== $data->delta) {
             try {
                 $this->productStockService->adjust($product, $data->delta);
-                $this->addFlash('success', \sprintf('Stock de « %s » ajusté de %+d (nouveau stock : %d).', $product->getName(), $data->delta, $product->getStock()));
+                $this->addFlash('success', \sprintf('Stock de « %s » ajusté de %+d (nouveau stock : %d).', self::escape($product->getName()), $data->delta, $product->getStock()));
 
                 return new RedirectResponse($detailUrl, Response::HTTP_SEE_OTHER);
             } catch (StockAdjustmentException $exception) {
-                $this->addFlash('danger', $exception->getMessage());
+                $this->addFlash('danger', self::escape($exception->getMessage()));
             }
         }
 
@@ -191,5 +197,13 @@ final class ProductCrudController extends AbstractCrudController
             'form' => $form,
             'backUrl' => $detailUrl,
         ], new Response(status: $form->isSubmitted() && !$form->isValid() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+    }
+
+    /**
+     * EasyAdmin affiche les messages flash avec |raw : toute donnée insérée est échappée.
+     */
+    private static function escape(string $text): string
+    {
+        return htmlspecialchars($text, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
     }
 }

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\EventSubscriber;
 
 use App\Entity\Order;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Workflow\Event\CompletedEvent;
 
 /**
@@ -41,7 +41,7 @@ final class OrderRefundedEmailSubscriber implements EventSubscriberInterface
 
         $email = (new TemplatedEmail())
             ->from(new Address($this->from, 'Rythme & Frappe'))
-            ->to(new Address($customer->getEmail(), \trim($customer->getFirstName().' '.$customer->getLastName())))
+            ->to(new Address($customer->getEmail(), trim($customer->getFirstName().' '.$customer->getLastName())))
             ->subject(\sprintf('Remboursement de votre commande %s', $order->getReference()))
             ->htmlTemplate('emails/order_refunded.html.twig')
             ->textTemplate('emails/order_refunded.txt.twig')

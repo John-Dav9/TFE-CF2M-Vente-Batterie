@@ -38,7 +38,7 @@ final class CheckoutAddressDataTest extends TestCase
      */
     private function chemins(CheckoutAddressData $d): array
     {
-        return array_map(static fn ($v): string => $v->getPropertyPath(), iterator_to_array($this->validator->validate($d)));
+        return array_map(static fn ($v): string => $v->getPropertyPath(), array_values(iterator_to_array($this->validator->validate($d))));
     }
 
     public function testAdresseValide(): void

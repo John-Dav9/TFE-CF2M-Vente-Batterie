@@ -121,7 +121,7 @@ class Order
     }
 
     /**
-     * @internal Réservé au marking store du workflow « order_process ».
+     * @internal réservé au marking store du workflow « order_process »
      */
     public function getMarking(): OrderStatus
     {
@@ -129,8 +129,8 @@ class Order
     }
 
     /**
-     * @internal Réservé au marking store du workflow « order_process » : ne jamais l'appeler
-     *           depuis le code métier (le statut ne change que par une transition).
+     * @internal réservé au marking store du workflow « order_process » : ne jamais l'appeler
+     *           depuis le code métier (le statut ne change que par une transition)
      *
      * @param array<string, mixed> $context
      */

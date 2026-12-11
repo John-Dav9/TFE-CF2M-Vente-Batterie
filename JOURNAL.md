@@ -652,3 +652,42 @@ feat: back-office EasyAdmin (tableau de bord, catégories, produits avec ajustem
 ```
 
 ---
+
+## Étape 12 — Qualité, sécurité et documentation
+
+### 30. Fin de l'étape 11 et nouvelle branche
+
+**Prompt / commande**
+
+> nouvelle branche créée
+
+**Réponse de Claude**
+
+PR #13 fusionnée, branche `feature/17-qualite` propre, migrations à jour. Proposition pour l'étape 12 : audit de sécurité, correctifs, tests, documentation, `verificateur` ; question sur l'ajout de PHPStan et PHP-CS-Fixer (recommandés).
+
+---
+
+### 31. Lancement et réalisation de l'étape 12
+
+**Prompt / commande**
+
+> oui, lance l'étape 12
+
+(puis « j'ai lancé docker » après une interruption de session, et « ok, continue »)
+
+**Réponse de Claude**
+
+`redacteur-docs` et `auditeur-securite` en parallèle (l'audit, interrompu par la fin de session, a été repris), puis `dev-symfony` (correctifs), `dev-symfony` (PHPStan, PHP-CS-Fixer), `testeur`, `verificateur` : OK.
+
+- **Documentation :** `docs/architecture/overview.md`, `docs/devops/docker-setup.md`, schéma BDD et README à jour ; `PLAN.md` corrigé.
+- **Audit :** aucune faille critique ou haute nouvelle ; back-office solide (403 sur les routes désactivées, CSRF, uploads non exécutables). Corrigés tout de suite : miniatures Liip imbriquées (déni de service anonyme), images démesurées, flashes du back-office non échappés, empreinte du mot de passe en session, débordements de montants. Reportés à la préproduction : contenu des emails choisi par un tiers, EXIF des images, ports exposés.
+- **Qualité :** PHPStan niveau 8 (0 erreur, sans baseline), PHP-CS-Fixer (33 fichiers reformatés).
+- 503 tests verts (480 avant l'étape).
+
+Message de commit proposé :
+
+```
+chore: qualité, sécurité et documentation (PHPStan niveau 8, PHP-CS-Fixer, durcissement miniatures Liip, images, flashes admin, session, bornes, docs d'architecture et Docker)
+```
+
+---

@@ -52,7 +52,7 @@ class Product implements \Stringable
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true])]
     #[Assert\NotNull]
     #[Assert\Positive]
-    #[Assert\LessThanOrEqual(99_999_999)]
+    #[Assert\LessThanOrEqual(1_000_000)]
     private int $priceInCents;
 
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true, 'default' => 0])]
@@ -64,7 +64,7 @@ class Product implements \Stringable
     private ?string $imageFilename = null;
 
     #[Vich\UploadableField(mapping: 'products', fileNameProperty: 'imageFilename')]
-    #[Assert\Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'])]
+    #[Assert\Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], maxWidth: 4000, maxHeight: 4000, maxPixels: 16_000_000, detectCorrupted: true)]
     private ?File $imageFile = null;
 
     #[ORM\Column(options: ['default' => true])]

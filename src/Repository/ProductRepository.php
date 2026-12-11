@@ -7,9 +7,9 @@ namespace App\Repository;
 use App\Catalogue\ProductPage;
 use App\Entity\Category;
 use App\Entity\Product;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\LockMode;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
@@ -71,7 +71,7 @@ class ProductRepository extends ServiceEntityRepository
 
         $paginator = new Paginator($qb, fetchJoinCollection: false);
 
-        return new ProductPage(array_values(iterator_to_array($paginator)), count($paginator), $page, $perPage);
+        return new ProductPage(array_values(iterator_to_array($paginator)), \count($paginator), $page, $perPage);
     }
 
     /**
@@ -146,14 +146,14 @@ class ProductRepository extends ServiceEntityRepository
             return [];
         }
 
-        return array_values($this->createQueryBuilder('p')
+        return $this->createQueryBuilder('p')
             ->where('p.id IN (:ids)')
             ->setParameter('ids', array_map(static fn (Uuid $id): string => $id->toBinary(), $uuids), ArrayParameterType::BINARY)
             ->getQuery()
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)
             // Le stock des entités déjà chargées est écrasé par la valeur lue sous verrou.
             ->setHint(Query::HINT_REFRESH, true)
-            ->getResult());
+            ->getResult();
     }
 
     /**

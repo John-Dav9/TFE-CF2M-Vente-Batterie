@@ -21,7 +21,7 @@ final class CartException extends \DomainException
 
     public static function outOfStock(string $productName): self
     {
-        return new self(sprintf('« %s » est en rupture de stock.', $productName));
+        return new self(\sprintf('« %s » est en rupture de stock.', $productName));
     }
 
     public static function invalidQuantity(): self
@@ -31,6 +31,6 @@ final class CartException extends \DomainException
 
     public static function cartFull(int $maxLines): self
     {
-        return new self(sprintf('Votre panier est plein (%d produits différents au maximum).', $maxLines));
+        return new self(\sprintf('Votre panier est plein (%d produits différents au maximum).', $maxLines));
     }
 }

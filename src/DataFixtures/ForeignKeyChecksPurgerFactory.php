@@ -19,6 +19,9 @@ use Symfony\Component\DependencyInjection\Attribute\When;
  * Seules les tables mappées sont vidées : `doctrine_migration_versions` et `messenger_messages` sont intactes.
  * Décore le purger par défaut du bundle (voir config/services.yaml), réservé à dev et test.
  */
+/**
+ * @implements PurgerFactory<ORMPurgerInterface>
+ */
 #[When('dev')]
 #[When('test')]
 final class ForeignKeyChecksPurgerFactory implements PurgerFactory

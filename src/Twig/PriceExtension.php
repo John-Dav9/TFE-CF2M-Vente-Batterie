@@ -18,6 +18,6 @@ final class PriceExtension
         // Division uniquement pour l'affichage : le stockage reste en centimes entiers.
         $formatted = $formatter->formatCurrency($cents / 100, $currency);
 
-        return false === $formatted ? sprintf('%d,%02d €', intdiv($cents, 100), $cents % 100) : $formatted;
+        return false === $formatted ? \sprintf('%d,%02d €', intdiv($cents, 100), $cents % 100) : $formatted;
     }
 }

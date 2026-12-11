@@ -88,7 +88,7 @@ final class OrderServiceShipRefundTest extends KernelTestCase
 
             $this->service()->refund($commande);
 
-            self::assertSame(OrderStatus::Refunded, $commande->getStatus(), sprintf('Remboursement depuis « %s ».', $statut->value));
+            self::assertSame(OrderStatus::Refunded, $commande->getStatus(), \sprintf('Remboursement depuis « %s ».', $statut->value));
             self::assertEquals($maintenant, $commande->getRefundedAt());
             $this->em()->clear();
             $relue = $this->em()->find(Order::class, $commande->getId());

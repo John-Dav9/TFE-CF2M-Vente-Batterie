@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Dto\RegistrationData;
+use App\Exception\EmailAlreadyUsedException;
 use App\Form\RegistrationFormType;
 use App\Service\UserRegistration;
-use App\Exception\EmailAlreadyUsedException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -30,7 +30,7 @@ final class RegistrationController extends AbstractController
     #[Route('/inscription', name: 'app_register', methods: ['GET', 'POST'])]
     public function register(Request $request): Response
     {
-        if ($this->getUser() !== null) {
+        if (null !== $this->getUser()) {
             return $this->redirectToRoute('app_account');
         }
 
@@ -61,7 +61,7 @@ final class RegistrationController extends AbstractController
                     ], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
                 }
 
-                $this->addFlash('success', sprintf('Bienvenue %s, votre compte a bien été créé.', $user->getFirstName()));
+                $this->addFlash('success', \sprintf('Bienvenue %s, votre compte a bien été créé.', $user->getFirstName()));
 
                 return $this->security->login($user, 'form_login', 'main') ?? $this->redirectToRoute('app_account');
             }

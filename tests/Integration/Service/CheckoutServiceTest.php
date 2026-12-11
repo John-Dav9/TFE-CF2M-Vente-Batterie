@@ -6,7 +6,6 @@ namespace App\Tests\Integration\Service;
 
 use App\Entity\Order;
 use App\Entity\Product;
-use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Exception\CheckoutException;
 use App\Factory\OrderFactory;
@@ -120,6 +119,7 @@ final class CheckoutServiceTest extends KernelTestCase
 
         $relue = $this->em()->find(Order::class, $idCommande);
         $ligne = $relue->getItems()->first();
+        self::assertNotFalse($ligne);
         self::assertSame('Ride Zildjian K', $ligne->getProductName(), 'Le nom du produit est figé dans la ligne.');
         self::assertSame(1999, $ligne->getUnitPriceInCents(), 'Le prix unitaire est figé dans la ligne.');
         self::assertSame(3998, $relue->getTotalInCents(), 'Le total de la commande ne bouge pas.');

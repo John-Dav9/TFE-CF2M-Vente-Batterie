@@ -62,4 +62,18 @@ final class CartTest extends TestCase
 
         self::assertSame(50, $panier->getSubtotalInCents());
     }
+
+    public function testSousTotalMaximalPossibleResteUnEntierExact(): void
+    {
+        // Pire cas autorisé : 30 lignes x 10 unités x prix plafond de 1 000 000 centimes.
+        $lignes = [];
+        for ($i = 0; $i < 30; ++$i) {
+            $lignes[] = new CartLine($this->produit(1_000_000), 10, 10, 1_000_000);
+        }
+        $panier = new Cart($lignes);
+
+        self::assertSame(300_000_000, $panier->getSubtotalInCents(), 'Le sous-total maximal doit rester exact.');
+        self::assertIsInt($panier->getSubtotalInCents(), 'Le sous-total ne doit jamais devenir un float.');
+        self::assertSame(300, $panier->getTotalQuantity());
+    }
 }

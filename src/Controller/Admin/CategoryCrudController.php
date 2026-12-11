@@ -21,6 +21,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Catégories et sous-catégories (ADR 0004, décision 2).
+ *
+ * @extends AbstractCrudController<Category>
  */
 #[IsGranted('ROLE_ADMIN')]
 #[AdminRoute('/categories', name: 'category')]

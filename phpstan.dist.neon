@@ -1,0 +1,48 @@
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - var
+    symfony:
+        # Conteneur de l'environnement de test : il expose les services de test (test.client, etc.).
+        # À générer avant l'analyse : APP_ENV=test php bin/console cache:warmup
+        containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
+    ignoreErrors:
+        # Tests : `find()` / `getMailerMessage()` renvoient `?T` ; un null fait de toute façon échouer le test
+        # (erreur explicite). On n'alourdit pas chaque test de gardes `assertNotNull`.
+        -
+            identifiers:
+                - method.nonObject
+                - property.nonObject
+                - argument.type
+                - return.type
+            path: tests
+        # Tests : les assertions « toujours vraies » pour PHPStan sont voulues (vérification d'un contrat typé).
+        -
+            identifiers:
+                - staticMethod.alreadyNarrowedType
+                - function.alreadyNarrowedType
+            path: tests
+        # Garde défensive sur l'état non initialisé d'une entité en cours d'édition par un formulaire.
+        -
+            message: '#Property App\\Entity\\Product::\$category in isset\(\) is not nullable nor uninitialized#'
+            path: src/Entity/Product.php
+        # Voter : repli défensif de voteOnAttribute() (supports() est déjà filtré par le framework).
+        -
+            message: '#Instanceof between App\\Entity\\Order and App\\Entity\\Order will always evaluate to true#'
+            path: src/Security/Voter/OrderVoter.php
+        # NumberFormatter::formatCurrency() peut renvoyer false (locale ICU absente) : le repli est voulu.
+        -
+            message: '#Strict comparison using === between false and string will always evaluate to false#'
+            path: src/Twig/PriceExtension.php
+        # CRUD EasyAdmin : le paramètre hérité est typé `object` à l'exécution ; la garde instanceof reste voulue
+        # (PHPStan le déduit de `@extends AbstractCrudController<Entité>`).
+        -
+            message: '#Instanceof between App\\Entity\\(Category|User) and App\\Entity\\(Category|User) will always evaluate to true#'
+            paths:
+                - src/Controller/Admin/CategoryCrudController.php
+                - src/Controller/Admin/UserCrudController.php

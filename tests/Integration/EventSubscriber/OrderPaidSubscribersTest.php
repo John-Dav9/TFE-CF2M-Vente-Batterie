@@ -29,7 +29,7 @@ final class OrderPaidSubscribersTest extends KernelTestCase
         self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
 
         $classes = array_map(
-            static fn (callable|array $listener): string => \is_array($listener) ? (\is_object($listener[0]) ? $listener[0]::class : (string) $listener[0]) : '',
+            static fn (mixed $listener): string => \is_array($listener) ? (\is_object($listener[0]) ? $listener[0]::class : (\is_string($listener[0]) ? $listener[0] : '')) : '',
             $dispatcher->getListeners('workflow.order_process.completed.pay'),
         );
 
@@ -85,7 +85,9 @@ final class OrderPaidSubscribersTest extends KernelTestCase
 
         self::getContainer()->get(PaymentService::class)->handleOutcome($commande, PaymentOutcome::Succeeded);
 
-        $corps = (string) self::getMailerMessage()->getHtmlBody();
+        $message = self::getMailerMessage();
+        \assert($message instanceof Email);
+        $corps = (string) $message->getHtmlBody();
         self::assertStringContainsString('Ride Zildjian K', $corps);
         self::assertStringNotContainsString('Nom modifié', $corps);
         self::assertStringContainsString('19,99', $corps);

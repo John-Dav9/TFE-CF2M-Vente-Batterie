@@ -63,7 +63,7 @@ final class OrderFactoryTest extends KernelTestCase
 
         // Quatre emails : paiement + expédition pour la première, paiement + remboursement pour la seconde.
         self::assertEmailCount(4);
-        $objets = array_map(static fn (\Symfony\Component\Mime\RawMessage $m): string => (string) $m->getSubject(), self::getMailerMessages());
+        $objets = array_map(static fn (\Symfony\Component\Mime\RawMessage $m): string => $m instanceof \Symfony\Component\Mime\Email ? (string) $m->getSubject() : '', self::getMailerMessages());
         self::assertSame([
             'Confirmation de votre commande '.$expediee->getReference(),
             'Expédition de votre commande '.$expediee->getReference(),

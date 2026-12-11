@@ -52,7 +52,7 @@ final class AddToCartButtonComponent
             $effective = $this->cart->add($this->product->getId(), $requested);
 
             $this->message = $effective < $before + $requested
-                ? sprintf('Quantité limitée à %d.', $effective)
+                ? \sprintf('Quantité limitée à %d.', $effective)
                 : 'Produit ajouté au panier.';
             $this->emit('cart:updated');
         } catch (CartException $e) {

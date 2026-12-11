@@ -39,7 +39,7 @@ final class RegistrationControllerTest extends WebTestCase
             'plainPassword' => ['first' => self::MOT_DE_PASSE, 'second' => self::MOT_DE_PASSE],
             'agreeTerms' => '1',
         ], $surcharge);
-        $champs = array_filter($champs, static fn ($v) => $v !== null);
+        $champs = array_filter($champs, static fn ($v) => null !== $v);
 
         $this->postWithCsrf($this->client, '/inscription', ['registration_form' => $champs + ['_token' => 'csrf-token']], $server);
     }
@@ -154,7 +154,7 @@ final class RegistrationControllerTest extends WebTestCase
 
         self::assertResponseRedirects();
         $user = $this->utilisateurEnBase('nouvelle@demo.test');
-        self::assertNotNull($user, sprintf('Le nom « %s » doit être accepté.', $nom));
+        self::assertNotNull($user, \sprintf('Le nom « %s » doit être accepté.', $nom));
         self::assertSame($nom, $user->getFirstName());
     }
 
@@ -204,8 +204,9 @@ final class RegistrationControllerTest extends WebTestCase
     {
         // Simule la course : la validation (UniqueEntity) passe, puis un compte concurrent est inséré
         // juste avant l'écriture ; la contrainte SQL fait échouer le flush.
+        /** @var \Doctrine\ORM\EntityManagerInterface $em */
         $em = self::getContainer()->get('doctrine')->getManager();
-        $em->getEventManager()->addEventListener(\Doctrine\ORM\Events::prePersist, new class ($em->getConnection()) {
+        $em->getEventManager()->addEventListener(\Doctrine\ORM\Events::prePersist, new class($em->getConnection()) {
             public function __construct(private readonly \Doctrine\DBAL\Connection $connection)
             {
             }

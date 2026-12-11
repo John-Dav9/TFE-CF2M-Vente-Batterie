@@ -9,6 +9,7 @@ use App\Entity\Product;
 use App\Factory\CategoryFactory;
 use App\Factory\ProductFactory;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Field\FileFormField;
 
 final class AdminProductTest extends AdminWebTestCase
 {
@@ -109,11 +110,11 @@ final class AdminProductTest extends AdminWebTestCase
         $this->creer([
             'Product[name]' => 'Prix plafond',
             'Product[category]' => (string) $categorie->getId(),
-            'Product[priceInCents]' => '999999,99',
+            'Product[priceInCents]' => '10000,00',
             'Product[stock]' => '1',
         ]);
         self::assertResponseRedirects();
-        self::assertSame(99_999_999, $this->trouverParNom('Prix plafond')?->getPriceInCents());
+        self::assertSame(1_000_000, $this->trouverParNom('Prix plafond')?->getPriceInCents());
 
         $this->creer([
             'Product[name]' => 'Prix trop haut',
@@ -210,7 +211,9 @@ final class AdminProductTest extends AdminWebTestCase
             'Product[priceInCents]' => '25,00',
             'Product[stock]' => '2',
         ]);
-        $form['Product[imageFile][file]']->upload($source);
+        $champ = $form['Product[imageFile][file]'];
+        \assert($champ instanceof FileFormField);
+        $champ->upload($source);
         $this->client->submit($form);
         @unlink($source);
 
@@ -234,7 +237,9 @@ final class AdminProductTest extends AdminWebTestCase
             'Product[priceInCents]' => '25,00',
             'Product[stock]' => '2',
         ]);
-        $form['Product[imageFile][file]']->upload($source);
+        $champ = $form['Product[imageFile][file]'];
+        \assert($champ instanceof FileFormField);
+        $champ->upload($source);
         $this->client->submit($form);
         @unlink($source);
 

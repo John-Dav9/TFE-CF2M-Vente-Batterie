@@ -195,13 +195,15 @@ final class PaymentServiceTest extends KernelTestCase
         self::getContainer()->get(Connection::class)->executeStatement('DELETE FROM product WHERE id = :id', ['id' => $ride->getId()->toBinary()]);
         $this->em()->clear();
         $commande = $this->em()->find(Order::class, $id);
-        self::assertNull($commande->getItems()->first()->getProduct(), 'Préalable : product_id est passé à NULL.');
+        $premiere = $commande->getItems()->first();
+        self::assertNotFalse($premiere);
+        self::assertNull($premiere->getProduct(), 'Préalable : product_id est passé à NULL.');
 
         $resultat = $this->service()->handleOutcome($commande, PaymentOutcome::Succeeded);
 
         self::assertFalse($resultat->applied);
         self::assertStringContainsString('n\'est plus disponible', $resultat->message);
-        self::assertStringContainsString($commande->getItems()->first()->getProductName(), $resultat->message);
+        self::assertStringContainsString($premiere->getProductName(), $resultat->message);
         self::assertSame(OrderStatus::PendingPayment, $this->relire($commande)->getStatus());
         self::assertEmailCount(0);
         self::assertTrue($this->em()->isOpen());

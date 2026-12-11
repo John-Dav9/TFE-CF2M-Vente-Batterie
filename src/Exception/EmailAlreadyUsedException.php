@@ -11,6 +11,6 @@ final class EmailAlreadyUsedException extends \DomainException
 {
     public function __construct(string $email, ?\Throwable $previous = null)
     {
-        parent::__construct(sprintf('Un compte existe déjà avec l\'adresse « %s ».', $email), 0, $previous);
+        parent::__construct(\sprintf('Un compte existe déjà avec l\'adresse « %s ».', $email), 0, $previous);
     }
 }

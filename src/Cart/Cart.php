@@ -40,7 +40,7 @@ final readonly class Cart
     public function fingerprint(): string
     {
         $parts = array_map(
-            static fn (CartLine $line): string => sprintf('%s:%d:%d', $line->product->getId()->toRfc4122(), $line->quantity, $line->unitPriceInCents),
+            static fn (CartLine $line): string => \sprintf('%s:%d:%d', $line->product->getId()->toRfc4122(), $line->quantity, $line->unitPriceInCents),
             $this->lines,
         );
         sort($parts);
