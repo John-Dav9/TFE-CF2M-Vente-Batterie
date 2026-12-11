@@ -6,11 +6,13 @@ liip_imagine:
     # Images générées dans public/media/cache (public/media ignoré par git)
     cache: default
 
-    # Les images sources sont lues depuis public/ (ex. uploads/products/xxx.jpg)
+    # Les images sources sont lues uniquement dans public/uploads/products (le chemin
+    # passé aux filtres est le nom de fichier seul) : empêche les miniatures de
+    # miniatures imbriquées (/media/cache/...) et toute lecture hors de ce dossier.
     loaders:
         default:
             filesystem:
-                data_root: '%kernel.project_dir%/public'
+                data_root: '%kernel.project_dir%/public/uploads/products'
 
     resolvers:
         default:

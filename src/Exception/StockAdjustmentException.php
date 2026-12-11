@@ -11,7 +11,7 @@ final class StockAdjustmentException extends \DomainException
 {
     public static function wouldBeNegative(string $productName, int $stock, int $delta): self
     {
-        return new self(sprintf('Ajustement refusé pour « %s » : %+d sur un stock de %d rendrait le stock négatif.', $productName, $delta, $stock));
+        return new self(\sprintf('Ajustement refusé pour « %s » : %+d sur un stock de %d rendrait le stock négatif.', $productName, $delta, $stock));
     }
 
     public static function nullDelta(): self

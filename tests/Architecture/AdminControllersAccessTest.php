@@ -24,6 +24,7 @@ final class AdminControllersAccessTest extends TestCase
         self::assertNotSame([], $classes, 'Aucun contrôleur d\'administration trouvé : le test serait vide.');
 
         foreach ($classes as $classe) {
+            /** @var class-string $classe */
             $attributs = (new \ReflectionClass($classe))->getAttributes(IsGranted::class);
             $roles = array_map(static fn (\ReflectionAttribute $a): mixed => $a->getArguments()[0] ?? null, $attributs);
 

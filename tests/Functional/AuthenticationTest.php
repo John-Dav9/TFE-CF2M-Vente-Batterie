@@ -27,6 +27,9 @@ final class AuthenticationTest extends WebTestCase
         $this->client = static::createClient();
     }
 
+    /**
+     * @param list<string> $roles
+     */
     private function creerClient(string $email = 'claire@test.local', array $roles = []): User
     {
         return UserFactory::createOne(['email' => $email, 'firstName' => 'Claire', 'lastName' => 'Martin', 'password' => self::MOT_DE_PASSE, 'roles' => $roles]);

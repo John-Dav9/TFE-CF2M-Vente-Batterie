@@ -85,7 +85,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUserIdentifier(): string
     {
-        return $this->email;
+        /** @var non-empty-string $identifiant */
+        $identifiant = $this->email;
+
+        return $identifiant;
     }
 
     /**
@@ -175,6 +178,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[\Deprecated('Aucune donnée temporaire à effacer.', since: 'symfony/security-core 7.3')]
     public function eraseCredentials(): void
     {
+    }
+
+    /**
+     * Le mot de passe haché n'est jamais écrit tel quel en session : seule son empreinte crc32c l'est
+     * (la session reste invalidée après un changement de mot de passe).
+     *
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        $data = (array) $this;
+        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+
+        return $data;
     }
 
     public function __toString(): string

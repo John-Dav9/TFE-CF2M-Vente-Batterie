@@ -20,6 +20,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Utilisateurs (ADR 0004, décision 4) : édition limitée, ni création ni suppression.
+ *
+ * @extends AbstractCrudController<User>
  */
 #[IsGranted('ROLE_ADMIN')]
 #[AdminRoute('/utilisateurs', name: 'user')]

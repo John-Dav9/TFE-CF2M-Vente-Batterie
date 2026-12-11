@@ -85,7 +85,7 @@ final class OrderProcessWorkflowTest extends KernelTestCase
     {
         self::bootKernel();
 
-        self::assertSame($attendues, $this->transitionsActivees($this->commandeA($statut)), sprintf('Transitions autorisées depuis « %s ».', $statut->value));
+        self::assertSame($attendues, $this->transitionsActivees($this->commandeA($statut)), \sprintf('Transitions autorisées depuis « %s ».', $statut->value));
     }
 
     public function testParcoursNominalJusquALExpedition(): void
@@ -96,7 +96,7 @@ final class OrderProcessWorkflowTest extends KernelTestCase
 
         foreach ([['checkout', OrderStatus::PendingPayment], ['pay', OrderStatus::Paid], ['ship', OrderStatus::Shipped], ['refund', OrderStatus::Refunded]] as [$transition, $statut]) {
             $this->workflow()->apply($commande, $transition);
-            self::assertSame($statut, $commande->getStatus(), sprintf('Après « %s ».', $transition));
+            self::assertSame($statut, $commande->getStatus(), \sprintf('Après « %s ».', $transition));
         }
     }
 

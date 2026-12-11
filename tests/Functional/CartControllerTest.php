@@ -64,7 +64,7 @@ final class CartControllerTest extends WebTestCase
     public function testCompteurDEnTeteReflecteLePanier(): void
     {
         $this->ajouterAuPanier($this->produit(), 2);
-        self::assertGreaterThan(0, count($this->client->getCookieJar()->all()), 'Un ajout au panier démarre bien une session (témoin du test sans cookie).');
+        self::assertGreaterThan(0, \count($this->client->getCookieJar()->all()), 'Un ajout au panier démarre bien une session (témoin du test sans cookie).');
 
         $this->client->request('GET', '/panier');
 

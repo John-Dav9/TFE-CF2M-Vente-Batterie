@@ -36,7 +36,7 @@ final class PriceExtensionTest extends TestCase
     {
         $resultat = (new PriceExtension())->formatPrice($centimes);
 
-        self::assertSame($attendu, $this->normaliser($resultat), sprintf('%d centimes doivent s\'afficher « %s ».', $centimes, $attendu));
+        self::assertSame($attendu, $this->normaliser($resultat), \sprintf('%d centimes doivent s\'afficher « %s ».', $centimes, $attendu));
     }
 
     public function testLeSeparateurDeMillierEstUnEspaceInsecable(): void

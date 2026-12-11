@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Admin;
 
 use App\Entity\User;
 use App\Factory\UserFactory;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 
 final class AdminUserTest extends AdminWebTestCase
 {
@@ -32,7 +33,9 @@ final class AdminUserTest extends AdminWebTestCase
 
         $crawler = $this->client->request('GET', '/admin/utilisateurs/'.$client->getId().'/edit');
         $form = $crawler->filter('form[name="User"]')->form();
-        $form['User[admin]']->tick();
+        $champ = $form['User[admin]'];
+        \assert($champ instanceof ChoiceFormField);
+        $champ->tick();
         $this->client->submit($form);
 
         self::assertResponseRedirects();
@@ -46,7 +49,9 @@ final class AdminUserTest extends AdminWebTestCase
 
         $crawler = $this->client->request('GET', '/admin/utilisateurs/'.$autre->getId().'/edit');
         $form = $crawler->filter('form[name="User"]')->form();
-        $form['User[admin]']->untick();
+        $champ = $form['User[admin]'];
+        \assert($champ instanceof ChoiceFormField);
+        $champ->untick();
         $this->client->submit($form);
 
         self::assertResponseRedirects();

@@ -68,7 +68,7 @@ final class CartLiveComponent
             $effective = $this->cart->setQuantity($productId, max(0, $current + $delta));
 
             if ($delta > 0 && $effective <= $current) {
-                $this->message = sprintf('Quantité limitée à %d.', $effective);
+                $this->message = \sprintf('Quantité limitée à %d.', $effective);
             }
         } catch (CartException $e) {
             $this->message = $e->getMessage();

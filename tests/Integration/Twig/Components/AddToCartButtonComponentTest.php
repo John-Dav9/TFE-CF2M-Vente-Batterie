@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Twig\Components;
 
 use App\Entity\Product;
 use App\Factory\ProductFactory;
+use App\Twig\Components\AddToCartButtonComponent;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
@@ -66,7 +67,9 @@ final class AddToCartButtonComponentTest extends KernelTestCase
 
         $composant->set('quantity', 5)->call('add');
 
-        self::assertSame(1, $composant->component()->quantity);
+        $etat = $composant->component();
+        self::assertInstanceOf(AddToCartButtonComponent::class, $etat);
+        self::assertSame(1, $etat->quantity);
         self::assertStringContainsString('value="1" selected', preg_replace('/\s+/', ' ', (string) $composant->render()) ?? '');
     }
 

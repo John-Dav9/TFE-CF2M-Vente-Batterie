@@ -50,6 +50,6 @@ final class ShippingCountryTest extends TestCase
     #[DataProvider('codesPostaux')]
     public function testMotifDeCodePostal(ShippingCountry $pays, string $code, bool $attendu): void
     {
-        self::assertSame($attendu, 1 === preg_match($pays->postalCodePattern(), $code), sprintf('Code postal « %s » pour %s.', $code, $pays->value));
+        self::assertSame($attendu, 1 === preg_match($pays->postalCodePattern(), $code), \sprintf('Code postal « %s » pour %s.', $code, $pays->value));
     }
 }

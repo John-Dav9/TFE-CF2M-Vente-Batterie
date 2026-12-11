@@ -8,7 +8,7 @@
         <tr>
             <td>
                 {% if item.productImage %}
-                    <img src="{{ ('uploads/products/' ~ item.productImage)|imagine_filter('product_thumb') }}" alt="" width="48" height="48" style="object-fit:cover;border-radius:6px;">
+                    <img src="{{ item.productImage|imagine_filter('product_thumb') }}" alt="" width="48" height="48" style="object-fit:cover;border-radius:6px;">
                 {% endif %}
             </td>
             <td>{{ item.productName }}</td>

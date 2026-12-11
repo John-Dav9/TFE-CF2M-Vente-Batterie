@@ -45,3 +45,32 @@ En `WSL` sous Windows 11, utilisation d'images Docker
 - **Back-office :** `EasyAdminBundle` 5.
 
 **Environnements** : dev (Docker local) → préproduction (GitHub CI) | La production se fera dans un second temps.
+
+## Démarrage rapide (dev, Docker)
+
+Prérequis : Docker avec le plugin Compose, WSL 2 recommandé (travailler dans le système de fichiers Linux).
+
+```bash
+docker compose up -d --build                                          # 5 services : nginx, php, database, phpmyadmin, mailer
+docker compose exec -u app php composer install                       # si vendor/ est absent
+docker compose exec -u app php php bin/console doctrine:migrations:migrate -n
+docker compose exec -u app php php bin/console doctrine:fixtures:load -n   # données de démo (purge la base app)
+docker compose exec -u app php php bin/phpunit                        # tests
+```
+
+- Site : http://localhost:8000 · Back-office : http://localhost:8000/admin
+- phpMyAdmin : http://localhost:8080 · Mailpit (emails) : http://localhost:8025
+- Compte administrateur de démo : `admin@demo.test` / `demo1234` (factice). Clients de démo : `claire@demo.test`, `thomas@demo.test`, `amina@demo.test` (même mot de passe).
+- `-u app` évite que les fichiers créés dans le conteneur appartiennent à root sur l'hôte.
+
+## Documentation
+
+- [Vue d'ensemble de l'architecture](docs/architecture/overview.md) : stack, découpage de `src/`, parcours client, workflow `order_process`, back-office, sécurité, Messenger.
+- [Schéma de la base de données](docs/architecture/database-schema.md) : tables, types, clés, `ON DELETE`, diagramme.
+- [Stack Docker de développement](docs/devops/docker-setup.md) : services, démarrage, commandes courantes, base de test, dépannage.
+- Décisions d'architecture : [ADR 0001 (modèle de données)](docs/architecture/decisions/0001-modele-de-donnees.md), [ADR 0002 (panier)](docs/architecture/decisions/0002-panier.md), [ADR 0003 (commande et workflow)](docs/architecture/decisions/0003-commande-workflow.md), [ADR 0004 (back-office)](docs/architecture/decisions/0004-back-office.md).
+- Suivi du projet : [PLAN.md](PLAN.md) et `.claude/MEMORY.md` (point de reprise, décisions, points ouverts).
+
+## Statut
+
+Étapes 0 à 11 réalisées (catalogue, authentification, panier, commande, paiement factice, back-office). Étape 12 (qualité, sécurité, documentation) en cours. Les déploiements (CI GitHub Actions, VPS de préproduction) et la traduction ne sont pas encore faits.

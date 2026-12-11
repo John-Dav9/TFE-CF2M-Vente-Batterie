@@ -77,7 +77,7 @@ final class CheckoutAddressData
             $this->line2,
             mb_strtoupper((string) $this->postalCode),
             (string) $this->city,
-            $this->country?->value ?? '',
+            $this->country->value ?? '',
             $this->phone,
         );
     }

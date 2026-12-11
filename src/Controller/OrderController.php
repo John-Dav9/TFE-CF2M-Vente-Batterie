@@ -56,7 +56,7 @@ final class OrderController extends AbstractController
 
         try {
             $this->orderService->cancel($order);
-            $this->addFlash('success', sprintf('La commande %s a été annulée.', $order->getReference()));
+            $this->addFlash('success', \sprintf('La commande %s a été annulée.', $order->getReference()));
         } catch (OrderTransitionException $exception) {
             $this->addFlash('error', $exception->getMessage());
         }

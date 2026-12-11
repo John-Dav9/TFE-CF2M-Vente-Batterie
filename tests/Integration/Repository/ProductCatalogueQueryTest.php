@@ -147,7 +147,7 @@ final class ProductCatalogueQueryTest extends KernelTestCase
     {
         $sous = $this->sousCategorie();
         foreach ([1, 2, 3, 4] as $i) {
-            $this->dater(ProductFactory::createOne(['category' => $sous, 'name' => 'P'.$i]), sprintf('2026-02-0%d 10:00:00', $i));
+            $this->dater(ProductFactory::createOne(['category' => $sous, 'name' => 'P'.$i]), \sprintf('2026-02-0%d 10:00:00', $i));
         }
 
         $noms = array_map(static fn (Product $p): string => $p->getName(), $this->repository()->findLatestActive(3));

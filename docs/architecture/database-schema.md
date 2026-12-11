@@ -17,6 +17,14 @@ Modèle de données de la boutique (batterie et percussions). Décisions et alte
 | `Product` | `product` | UUIDv7 | Article vendu, rattaché à une sous-catégorie |
 | `Order` | `customer_order` | UUIDv7 | Commande, pilotée par le workflow `order_process` |
 | `OrderItem` | `order_item` | entier auto-incrémenté | Ligne de commande figée (snapshot immuable) |
+| — | `messenger_messages` | entier auto-incrémenté (`BIGINT`) | File Messenger (transports `async` et `failed`, Doctrine) ; créée par la migration initiale, non mappée par une entité |
+
+Migrations versionnées dans `migrations/` (vérifié le 2026-12-10, `doctrine:migrations:status` : 2 exécutées, aucune en attente) :
+
+| Version | Contenu |
+| --- | --- |
+| `Version20261203135816` | Modèle initial : `app_user`, `category`, `product`, `customer_order`, `order_item`, `messenger_messages`, clés étrangères |
+| `Version20261209235748` | Ajout de `customer_order.shipped_at` et `refunded_at` (dates d'expédition et de remboursement) |
 
 `order` et `user` étant des mots réservés SQL (selon les plateformes), les tables s'appellent `customer_order` et `app_user` : aucune quotation nécessaire dans les migrations ni dans le SQL écrit à la main.
 
@@ -77,6 +85,8 @@ erDiagram
         char2 shipping_country "ISO 3166-1 alpha-2, NULL en cart"
         varchar30 shipping_phone "NULL"
         datetime_immutable paid_at "NULL"
+        datetime_immutable shipped_at "NULL"
+        datetime_immutable refunded_at "NULL"
         datetime_immutable created_at
         datetime_immutable updated_at
     }
@@ -161,7 +171,7 @@ Arborescence de démo indicative (étape 5) : Batteries > Batteries acoustiques,
 | `isActive` | `is_active` | `boolean` | non | défaut `true` ; un produit inactif disparaît du catalogue sans être supprimé |
 | `createdAt` / `updatedAt` | `created_at` / `updated_at` | `datetime_immutable` | non | `updatedAt` aussi modifié par `setImageFile()` (sinon Doctrine ne détecte pas le changement et Vich n'enregistre pas le fichier) |
 
-Index : `INDEX idx_product_category (category_id)` (créé par la FK) ; `INDEX idx_product_brand (brand)` pour le filtre catalogue par marque ; `INDEX idx_product_active_created (is_active, created_at)` pour la liste du catalogue.
+Index : index sur `category_id` créé automatiquement par la FK (`IDX_D34A04AD12469DE2`) ; `INDEX idx_product_brand (brand)` pour le filtre catalogue par marque ; `INDEX idx_product_active_created (is_active, created_at)` pour la liste du catalogue.
 
 Stock : modifié uniquement par `decreaseStock(int $quantity)` (lève `App\Exception\InsufficientStockException` si le stock est insuffisant) et `increaseStock(int $quantity)`. La colonne `UNSIGNED` empêche en plus tout stock négatif au niveau SQL.
 
@@ -183,7 +193,9 @@ Stock : modifié uniquement par `decreaseStock(int $quantity)` (lève `App\Excep
 | `shippingCity` | `shipping_city` | `string(100)` | oui | idem |
 | `shippingCountry` | `shipping_country` | `string(2)`, `fixed: true` | oui | idem ; code ISO 3166-1 alpha-2 en majuscules |
 | `shippingPhone` | `shipping_phone` | `string(30)` | oui | idem, facultatif même hors `cart` |
-| `paidAt` | `paid_at` | `datetime_immutable` | oui | renseigné après la transition `pay` (étape 10) |
+| `paidAt` | `paid_at` | `datetime_immutable` | oui | renseigné par `OrderPaidStockSubscriber` (`completed.pay`, priorité 100) via `markPaidAt()` |
+| `shippedAt` | `shipped_at` | `datetime_immutable` | oui | renseigné par `OrderTransitionTimestampSubscriber` (`completed.ship`) via `markShippedAt()` ; migration `Version20261209235748` |
+| `refundedAt` | `refunded_at` | `datetime_immutable` | oui | renseigné par `OrderTransitionTimestampSubscriber` (`completed.refund`) via `markRefundedAt()` ; migration `Version20261209235748` |
 | `createdAt` / `updatedAt` | `created_at` / `updated_at` | `datetime_immutable` | non | — |
 
 Relations : `items` (`OneToMany` → `OrderItem`, `mappedBy: 'order'`, `cascade: ['persist']`, `orphanRemoval: true`).
@@ -226,7 +238,7 @@ Les lignes ne s'ajoutent que via `addProduct(Product $product, int $quantity): O
 | `Cancelled` | `cancelled` | Annulée / abandonnée |
 | `Refunded` | `refunded` | Remboursée (simulé) |
 
-Les transitions sont définies à l'étape 9 (voir ADR 0001 pour l'esquisse).
+Transitions : `checkout`, `pay`, `ship`, `cancel`, `refund` (`config/packages/workflow.yaml`, voir [ADR 0003](decisions/0003-commande-workflow.md)).
 
 ## `OrderItem` — table `order_item`
 
@@ -236,7 +248,7 @@ Entité **immuable** : `#[ORM\Entity(readOnly: true)]`, propriétés de snapshot
 | --- | --- | --- | --- | --- |
 | `id` | `id` | `integer` | non | PK auto-incrémentée |
 | `order` | `order_id` | `ManyToOne` → `Order` (`inversedBy: 'items'`) | non | FK `ON DELETE CASCADE` |
-| `product` | `product_id` | `ManyToOne` → `Product` | oui | FK `ON DELETE SET NULL` ; lien informatif (décrémentation du stock, lien « revoir le produit ») |
+| `product` | `product_id` | `ManyToOne` → `Product` | oui | FK `ON DELETE SET NULL` ; lien informatif uniquement (« revoir le produit ») ; la décrémentation du stock porte sur les produits au moment du paiement, pas sur ce lien |
 | `productName` | `product_name` | `string(150)` | non | **snapshot** de `Product::name` |
 | `productImage` | `product_image` | `string(255)` | oui | **snapshot** de `Product::imageFilename` |
 | `unitPriceInCents` | `unit_price_in_cents` | `integer`, `unsigned` | non | **snapshot** de `Product::priceInCents` |
@@ -259,4 +271,5 @@ Index : `INDEX (order_id)`, `INDEX (product_id)` (créés par les FK).
 ## Points ouverts
 
 - Traduction des données (noms et descriptions de catégories et de produits en anglais, néerlandais, espagnol) : stratégie à décider à l'étape Traduction.
-- Liste des pays livrés (BE, FR, NL, ES…) : paramètre du checkout à fixer à l'étape 9 (la validation `Country` n'accepte pour l'instant que des codes ISO valides).
+- Pays livrés : résolu à l'étape 9. Enum `App\Enum\ShippingCountry` (BE, FR, NL, ES) ; le code postal est contrôlé par pays, la garde `checkout` refuse les autres pays (ADR 0003, décision 9).
+- Expiration automatique des commandes `pending_payment` abandonnées : non implémentée (ADR 0003).

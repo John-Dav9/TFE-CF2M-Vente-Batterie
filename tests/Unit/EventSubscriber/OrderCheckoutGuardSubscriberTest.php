@@ -39,7 +39,7 @@ final class OrderCheckoutGuardSubscriberTest extends TestCase
         $event = new GuardEvent($commande, new Marking(['cart' => 1]), new Transition('checkout', 'cart', 'pending_payment'));
         (new OrderCheckoutGuardSubscriber())->onGuardCheckout($event);
 
-        return array_map(static fn ($b): string => $b->getCode(), iterator_to_array($event->getTransitionBlockerList()));
+        return array_map(static fn ($b): string => $b->getCode(), array_values(iterator_to_array($event->getTransitionBlockerList())));
     }
 
     public function testEcouteLaGardeDeCheckout(): void
@@ -80,7 +80,7 @@ final class OrderCheckoutGuardSubscriberTest extends TestCase
         $event = new GuardEvent($this->commande(avecLigne: false, pays: null), new Marking(['cart' => 1]), new Transition('checkout', 'cart', 'pending_payment'));
         (new OrderCheckoutGuardSubscriber())->onGuardCheckout($event);
 
-        $messages = array_map(static fn ($b): string => $b->getMessage(), iterator_to_array($event->getTransitionBlockerList()));
+        $messages = array_map(static fn ($b): string => $b->getMessage(), array_values(iterator_to_array($event->getTransitionBlockerList())));
         self::assertContains('La commande ne contient aucun article.', $messages);
         self::assertContains('L\'adresse de livraison est manquante.', $messages);
     }

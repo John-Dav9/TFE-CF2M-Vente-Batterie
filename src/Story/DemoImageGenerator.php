@@ -25,7 +25,7 @@ final class DemoImageGenerator
     /**
      * Crée (ou remplace) le fichier et renvoie son nom.
      *
-     * @param array{int, int, int} $couleur
+     * @param array{int<0, 255>, int<0, 255>, int<0, 255>} $couleur
      */
     public function generate(string $brand, string $name, array $couleur): string
     {
@@ -38,9 +38,9 @@ final class DemoImageGenerator
         // Dessin à l'échelle 1/ECHELLE puis agrandissement : la police intégrée est trop petite à 800 px.
         $petite = self::TAILLE / self::ECHELLE;
         $canevas = imagecreatetruecolor($petite, $petite);
-        $fond = imagecolorallocate($canevas, ...$couleur);
-        $clair = imagecolorallocate($canevas, 255, 255, 255);
-        $bandeau = imagecolorallocate($canevas, (int) ($couleur[0] * 0.65), (int) ($couleur[1] * 0.65), (int) ($couleur[2] * 0.65));
+        $fond = imagecolorallocate($canevas, ...$couleur) ?: 0;
+        $clair = imagecolorallocate($canevas, 255, 255, 255) ?: 0;
+        $bandeau = imagecolorallocate($canevas, (int) ($couleur[0] * 0.65), (int) ($couleur[1] * 0.65), (int) ($couleur[2] * 0.65)) ?: 0;
         imagefilledrectangle($canevas, 0, 0, $petite - 1, $petite - 1, $fond);
         imagefilledrectangle($canevas, 0, 0, $petite - 1, 40, $bandeau);
 

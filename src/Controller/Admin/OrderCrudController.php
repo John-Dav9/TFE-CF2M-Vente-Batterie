@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Entity\Order;
-use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Exception\OrderTransitionException;
 use App\Service\OrderService;
@@ -37,6 +36,8 @@ use Symfony\Component\Workflow\WorkflowInterface;
 /**
  * Commandes en lecture seule (ADR 0004, décision 5) ; seules ship, cancel et refund sont proposées,
  * par des POST protégés par un jeton CSRF. La transition pay reste réservée au paiement.
+ *
+ * @extends AbstractCrudController<Order>
  */
 #[IsGranted('ROLE_ADMIN')]
 #[AdminRoute('/commandes', name: 'order')]
@@ -127,18 +128,27 @@ final class OrderCrudController extends AbstractCrudController
             ->onlyOnDetail();
     }
 
+    /**
+     * @param AdminContext<Order> $context
+     */
     #[AdminRoute('/{entityId}/expedier', name: 'ship', options: ['methods' => ['POST']])]
     public function ship(AdminContext $context, Request $request): Response
     {
         return $this->transition($context, $request, fn (Order $order) => $this->orderService->ship($order), 'La commande %s a été marquée comme expédiée.');
     }
 
+    /**
+     * @param AdminContext<Order> $context
+     */
     #[AdminRoute('/{entityId}/annuler', name: 'cancel', options: ['methods' => ['POST']])]
     public function cancel(AdminContext $context, Request $request): Response
     {
         return $this->transition($context, $request, fn (Order $order) => $this->orderService->cancel($order), 'La commande %s a été annulée.');
     }
 
+    /**
+     * @param AdminContext<Order> $context
+     */
     #[AdminRoute('/{entityId}/rembourser', name: 'refund', options: ['methods' => ['POST']])]
     public function refund(AdminContext $context, Request $request): Response
     {
@@ -146,6 +156,7 @@ final class OrderCrudController extends AbstractCrudController
     }
 
     /**
+     * @param AdminContext<Order>   $context
      * @param \Closure(Order): void $apply
      */
     private function transition(AdminContext $context, Request $request, \Closure $apply, string $successMessage): Response
@@ -162,9 +173,9 @@ final class OrderCrudController extends AbstractCrudController
 
         try {
             $apply($order);
-            $this->addFlash('success', \sprintf($successMessage, $order->getReference()));
+            $this->addFlash('success', \sprintf($successMessage, htmlspecialchars($order->getReference(), \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8')));
         } catch (OrderTransitionException $exception) {
-            $this->addFlash('danger', $exception->getMessage());
+            $this->addFlash('danger', htmlspecialchars($exception->getMessage(), \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'));
         }
 
         return new RedirectResponse(

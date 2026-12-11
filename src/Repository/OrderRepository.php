@@ -7,8 +7,8 @@ namespace App\Repository;
 use App\Entity\Order;
 use App\Entity\User;
 use App\Enum\OrderStatus;
-use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 
@@ -48,7 +48,7 @@ class OrderRepository extends ServiceEntityRepository
             ->addOrderBy('o.id', 'DESC');
 
         if (null === $limit) {
-            return array_values($qb->getQuery()->getResult());
+            return $qb->getQuery()->getResult();
         }
 
         // Limite portée sur les commandes (et non sur les lignes jointes) : identifiants (binaires) d'abord.
@@ -66,7 +66,7 @@ class OrderRepository extends ServiceEntityRepository
             return [];
         }
 
-        return array_values($qb->andWhere('o.id IN (:ids)')->setParameter('ids', $ids, ArrayParameterType::BINARY)->getQuery()->getResult());
+        return $qb->andWhere('o.id IN (:ids)')->setParameter('ids', $ids, ArrayParameterType::BINARY)->getQuery()->getResult();
     }
 
     /**

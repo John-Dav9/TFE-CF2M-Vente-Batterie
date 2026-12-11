@@ -32,7 +32,7 @@ final class CheckoutController extends AbstractController
 
         if ($cart->isEmpty()) {
             if ($request->isMethod('POST') && null !== ($order = $this->checkout->findJustPlacedOrder($user))) {
-                $this->addFlash('success', sprintf('Votre commande %s est déjà enregistrée.', $order->getReference()));
+                $this->addFlash('success', \sprintf('Votre commande %s est déjà enregistrée.', $order->getReference()));
 
                 // Double soumission : même destination que la première (la commande, encore en attente, est à payer).
                 return $this->redirect($this->paymentGateway->startPayment($order), Response::HTTP_SEE_OTHER);
@@ -59,7 +59,7 @@ final class CheckoutController extends AbstractController
                 return $this->redirectToRoute('app_checkout', status: Response::HTTP_SEE_OTHER);
             }
 
-            $this->addFlash('success', sprintf('Commande %s enregistrée, en attente de paiement.', $order->getReference()));
+            $this->addFlash('success', \sprintf('Commande %s enregistrée, en attente de paiement.', $order->getReference()));
 
             return $this->redirect($this->paymentGateway->startPayment($order), Response::HTTP_SEE_OTHER);
         }

@@ -123,7 +123,7 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 **Agents :** `dev-symfony` → `testeur` → `auditeur-securite`
 
 - [x] `PaymentGatewayInterface` + implémentation factice.
-- [x] `FakePaymentController` avec 3 boutons : Succès (`pay`), Échec (flash + retour checkout), Abandon (`cancelled`).
+- [x] `FakePaymentController` avec 3 boutons : Succès (`pay`), Échec (flash, commande laissée en `pending_payment`, nouvel essai possible), Abandon (`cancelled`).
 - [x] `EventSubscriber` sur `workflow.order_process.completed.pay` : décrémentation du stock + email de confirmation (visible dans Mailpit).
 - [x] Tests fonctionnels des 3 scénarios.
 
@@ -139,10 +139,10 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agents :** `testeur`, `auditeur-securite`, `redacteur-docs`
 
-- [ ] Couverture de tests sur les parties critiques (panier, commande, paiement, stock).
-- [ ] Audit de sécurité complet (uploads, CSRF, contrôle d'accès, secrets).
-- [ ] Rédiger `docs/architecture/overview.md`, `docs/devops/docker-setup.md`, ADR dans `docs/architecture/decisions/`.
-- [ ] Optionnel : ajouter PHPStan et PHP-CS-Fixer (à décider et noter dans `MEMORY.md`).
+- [x] Couverture de tests sur les parties critiques (panier, commande, paiement, stock) — revue manuelle (pas de pilote de couverture), 503 tests.
+- [x] Audit de sécurité complet (uploads, CSRF, contrôle d'accès, secrets) — correctifs immédiats appliqués, reste listé pour la préproduction dans `MEMORY.md`.
+- [x] Rédiger `docs/architecture/overview.md`, `docs/devops/docker-setup.md`, ADR dans `docs/architecture/decisions/`. (plus `docs/architecture/database-schema.md` mis à jour)
+- [x] Optionnel : ajouter PHPStan et PHP-CS-Fixer — PHPStan niveau 8, PHP-CS-Fixer `@Symfony` (décision dans `MEMORY.md`).
 
 ## Étape 13 — CI et préproduction
 
@@ -155,7 +155,7 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 - [ ] Traduction (Symfony Translation) dans les langues choisies à l'étape 0.
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.
-- [ ] Expédition simulée (transition `shipped`) et remboursements (`refunded`).
+- [x] Expédition simulée (transition `shipped`) et remboursements (`refunded`) — réalisés à l'étape 11 (ADR 0004).
 - [ ] Production.
 
 ---

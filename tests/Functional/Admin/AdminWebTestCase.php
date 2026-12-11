@@ -27,6 +27,9 @@ abstract class AdminWebTestCase extends WebTestCase
         $this->client = static::createClient();
     }
 
+    /**
+     * @param array<string, mixed> $attributs
+     */
     protected function connecterAdmin(array $attributs = []): User
     {
         $admin = UserFactory::createOne($attributs + ['roles' => ['ROLE_ADMIN']]);

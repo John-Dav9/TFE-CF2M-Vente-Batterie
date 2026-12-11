@@ -62,7 +62,7 @@ class Category implements \Stringable
     private ?string $description = null;
 
     #[ORM\Column(type: Types::SMALLINT, options: ['default' => 0])]
-    #[Assert\PositiveOrZero]
+    #[Assert\Range(min: 0, max: 32767)]
     private int $position = 0;
 
     public function __construct(string $name)
