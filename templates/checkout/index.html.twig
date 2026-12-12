@@ -4,14 +4,31 @@
 
 {% block body %}
     <h1>Valider ma commande</h1>
+    <p class="lead">Indiquez votre adresse de livraison pour passer au paiement.</p>
 
     {% for notice in cart.notices %}
         <div class="flash flash--error" role="status">{{ notice }}</div>
     {% endfor %}
 
     <div class="checkout">
-        <section class="panel" aria-labelledby="recap-title">
-            <h2 id="recap-title">Récapitulatif</h2>
+        <section aria-labelledby="address-title">
+            <h2 id="address-title">Adresse de livraison</h2>
+            {{ form_start(form, {attr: {class: 'form', novalidate: 'novalidate'}}) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.recipient) }}
+                {{ form_row(form.line1) }}
+                {{ form_row(form.line2) }}
+                {{ form_row(form.postalCode) }}
+                {{ form_row(form.city) }}
+                {{ form_row(form.country) }}
+                {{ form_row(form.phone) }}
+                {{ form_widget(form.cartFingerprint) }}
+                <button type="submit" class="btn btn--primary">Valider la commande</button>
+            {{ form_end(form) }}
+        </section>
+
+        <section class="panel summary" aria-labelledby="recap-title">
+            <h2 id="recap-title" class="summary__title">Votre commande</h2>
             <table class="order-lines">
                 <thead>
                     <tr>
@@ -32,22 +49,6 @@
             </table>
             <p class="cart-subtotal">Total ({{ cart.totalQuantity }} article{{ cart.totalQuantity > 1 ? 's' }}) : <strong>{{ cart.subtotalInCents|price }}</strong></p>
             <p><a class="btn btn--ghost" href="{{ path('app_cart') }}">Modifier mon panier</a></p>
-        </section>
-
-        <section aria-labelledby="address-title">
-            <h2 id="address-title">Adresse de livraison</h2>
-            {{ form_start(form, {attr: {class: 'form', novalidate: 'novalidate'}}) }}
-                {{ form_errors(form) }}
-                {{ form_row(form.recipient) }}
-                {{ form_row(form.line1) }}
-                {{ form_row(form.line2) }}
-                {{ form_row(form.postalCode) }}
-                {{ form_row(form.city) }}
-                {{ form_row(form.country) }}
-                {{ form_row(form.phone) }}
-                {{ form_widget(form.cartFingerprint) }}
-                <button type="submit" class="btn btn--cta">Valider la commande</button>
-            {{ form_end(form) }}
         </section>
     </div>
 {% endblock %}

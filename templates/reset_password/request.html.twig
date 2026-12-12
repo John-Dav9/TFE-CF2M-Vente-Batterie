@@ -13,7 +13,7 @@
 
     {{ form_start(form, {attr: {class: 'form'}}) }}
         {{ form_row(form.email) }}
-        <button type="submit" class="btn btn--cta">Envoyer le lien</button>
+        <button type="submit" class="btn btn--primary">Envoyer le lien</button>
     {{ form_end(form) }}
 
     <p class="form-alt"><a href="{{ path('app_login') }}">Retour à la connexion</a></p>

@@ -2,7 +2,7 @@
 
 [Retour à l'accueil](../../README.md) · [Schéma BDD](database-schema.md) · [Stack Docker](../devops/docker-setup.md)
 
-Boutique factice d'instruments de **batterie et percussions** (nom affiché : « Rythme & Frappe »), démonstrateur technique : les processus externes (paiement, expédition, emails) sont simulés.
+Boutique factice d'instruments de **batterie et percussions** (nom affiché : **DRUMORA**, slogan « L'essence du rythme. »), démonstrateur technique : les processus externes (paiement, expédition, emails) sont simulés.
 
 Décisions structurantes : [ADR 0001 (modèle de données)](decisions/0001-modele-de-donnees.md), [ADR 0002 (panier)](decisions/0002-panier.md), [ADR 0003 (commande et workflow)](decisions/0003-commande-workflow.md), [ADR 0004 (back-office)](decisions/0004-back-office.md).
 
@@ -24,6 +24,18 @@ Versions relevées dans `composer.lock` :
 | Dev et tests | zenstruck/foundry 2.17.1, doctrine-fixtures-bundle 4.3.1, PHPUnit 13.4.8 | Fixtures et tests |
 
 Infrastructure : nginx, php-fpm, MariaDB, phpMyAdmin, Mailpit (voir [stack Docker](../devops/docker-setup.md)).
+
+## Front-end et identité visuelle
+
+Charte DRUMORA (v1.0) : le fichier `DRUMORA_Charte_graphique.pdf` et la maquette Figma sont fournis par l'utilisateur et ne sont pas versionnés dans le dépôt. Les valeurs ci-dessous sont celles de `assets/styles/app.css` et de `templates/base.html.twig`.
+
+- **Palette** (variables `:root` de `assets/styles/app.css`) : carbone `#141416`, orange `#FF6933` (survol `#FF8559`), ivoire `#F5F3EF`, blanc. Texte secondaire `#5F5F68` (5,7:1 sur ivoire) ; le gris de charte `#777780` est réservé aux bordures et aux éléments non textuels, son contraste textuel étant insuffisant. Vert et rouge de message : `#23754B` et `#8F2A0B` sur fonds pâles.
+- **Polices** : Space Grotesk 700 (titres, prix, totaux) et Inter 400 / 600 / 700 (texte), en woff2 auto-hébergés dans `assets/fonts/` (latin et latin-ext, `font-display: swap`), licences SIL OFL incluses. Aucune requête vers un service externe.
+- **Formes** : rayons de 4 px et 8 px, grille de 8 px, aucune ombre portée. Aucun emoji dans l'interface (demande de l'utilisateur).
+- **Logo** : monogramme SVG `assets/images/brand/monogramme-clair.svg` (variante sur fond sombre) suivi du mot « DRUM**ORA** » en texte, dans l'en-tête et le pied de page. Favicon : `assets/images/brand/favicon.svg`. Titre des pages : « … | DRUMORA ».
+- **Accueil** : photos `assets/images/home/` (`hero.webp`, `batteries-acoustiques.webp`, `batteries-electroniques.webp`, `cymbales.webp`, `percussions.webp`), utilisées pour le bandeau principal et les cartes d'univers.
+- **Mise en œuvre** : CSS écrit à la main, une seule feuille (`assets/styles/app.css`, 14 sections), livrée par AssetMapper (`importmap('app')` dans `base.html.twig`). Pas de framework CSS, pas de Node.js. Les composants Live (`templates/components/`) réutilisent les classes de cette feuille (ex. `btn`).
+- **Accessibilité** : contrastes WCAG AA (texte normal ≥ 4,5:1) documentés en en-tête de `app.css` ; texte orange uniquement sur fond carbone.
 
 ## Découpage de `src/`
 
@@ -122,7 +134,7 @@ Accès : `access_control` (`^/admin` → `ROLE_ADMIN`) et `#[IsGranted('ROLE_ADM
 - Transport `async` : `MESSENGER_TRANSPORT_DSN` (`.env` : `doctrine://default?auto_setup=0`) ; `failed` : `doctrine://default?queue_name=failed`. Les deux utilisent la table `messenger_messages` créée par la migration initiale.
 - Tentatives : 3, multiplicateur 2. Les emails (`SendEmailMessage`) sont routés vers `async`.
 - Dev et test : `sync://`. Production : transport `async` et worker `messenger:consume` (étape de préproduction, non encore configurée).
-- Emails HTML et texte dans `templates/emails/` : confirmation, expédition, remboursement. Expéditeur : `app.mailer_from` (`boutique@rythme-et-frappe.test`, nom « Rythme & Frappe »).
+- Emails HTML et texte dans `templates/emails/` : confirmation, expédition, remboursement. Expéditeur : `app.mailer_from` (variable `MAILER_FROM`, `boutique@drumora.test` dans `.env`).
 - Mailer : `MAILER_DSN=smtp://mailer:1025` (Mailpit) en dev.
 
 ## Images

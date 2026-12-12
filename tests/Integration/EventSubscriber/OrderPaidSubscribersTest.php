@@ -60,7 +60,7 @@ final class OrderPaidSubscribersTest extends KernelTestCase
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
         self::assertEmailAddressContains($email, 'to', 'claire@test.local');
-        self::assertEmailAddressContains($email, 'from', 'boutique@rythme-et-frappe.test');
+        self::assertEmailAddressContains($email, 'from', 'boutique@drumora.test');
         self::assertEmailSubjectContains($email, 'Confirmation de votre commande '.$commande->getReference());
 
         foreach ([(string) $email->getHtmlBody(), (string) $email->getTextBody()] as $corps) {

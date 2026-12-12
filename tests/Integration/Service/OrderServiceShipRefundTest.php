@@ -184,7 +184,7 @@ final class OrderServiceShipRefundTest extends KernelTestCase
         self::assertCount($avant + 1, $emails, 'Exactement un email d\'expédition.');
         $email = end($emails);
         self::assertEmailAddressContains($email, 'to', 'claire@test.local');
-        self::assertEmailAddressContains($email, 'from', 'boutique@rythme-et-frappe.test');
+        self::assertEmailAddressContains($email, 'from', 'boutique@drumora.test');
         self::assertEmailSubjectContains($email, 'Expédition de votre commande '.$commande->getReference());
         foreach ([(string) $email->getHtmlBody(), (string) $email->getTextBody()] as $corps) {
             self::assertStringContainsString($commande->getReference(), $corps);

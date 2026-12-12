@@ -40,7 +40,7 @@ final class OrderPaidEmailSubscriber implements EventSubscriberInterface
         $customer = $order->getCustomer();
 
         $email = (new TemplatedEmail())
-            ->from(new Address($this->from, 'Rythme & Frappe'))
+            ->from(new Address($this->from, 'DRUMORA'))
             ->to(new Address($customer->getEmail(), trim($customer->getFirstName().' '.$customer->getLastName())))
             ->subject(\sprintf('Confirmation de votre commande %s', $order->getReference()))
             ->htmlTemplate('emails/order_confirmation.html.twig')

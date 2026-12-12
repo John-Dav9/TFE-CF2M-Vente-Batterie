@@ -9,8 +9,10 @@
 
     {% if cart.empty %}
         <p class="empty">Votre panier est vide.</p>
-        <p><a class="button" href="{{ path('app_catalogue') }}">Parcourir le catalogue</a></p>
+        <p><a class="btn btn--primary" href="{{ path('app_catalogue') }}">Parcourir le catalogue</a></p>
     {% else %}
+        <div class="cart-layout">
+        <div class="cart-main">
         <table class="cart-table">
             <thead>
                 <tr>
@@ -38,14 +40,26 @@
             </tbody>
         </table>
 
-        <p class="cart-subtotal">Sous-total ({{ cart.totalQuantity }} article{{ cart.totalQuantity > 1 ? 's' }}) : <strong>{{ cart.subtotalInCents|price }}</strong></p>
         <p class="cart-actions-bar">
             <button type="button" class="btn btn--ghost" data-action="live#action" data-live-action-param="clear">Vider le panier</button>
-            {% if app.user and not app.user.verified %}
-                <a class="btn btn--cta" href="{{ path('app_verify_email_pending') }}">Confirmer mon email pour commander</a>
-            {% else %}
-                <a class="btn btn--cta" href="{{ path('app_checkout') }}">Commander</a>
-            {% endif %}
+            <a class="btn btn--ghost" href="{{ path('app_catalogue') }}">Continuer mes achats</a>
         </p>
+        </div>
+
+        <aside class="summary" aria-labelledby="summary-title">
+            <h2 id="summary-title" class="summary__title">Votre commande</h2>
+            <ul class="summary__lines">
+                {% for line in cart.lines %}
+                    <li><span>{{ line.product.name }} &times; {{ line.quantity }}</span><span>{{ line.lineTotalInCents|price }}</span></li>
+                {% endfor %}
+            </ul>
+            <p class="cart-subtotal"><span>Sous-total ({{ cart.totalQuantity }} article{{ cart.totalQuantity > 1 ? 's' }})</span> <strong>{{ cart.subtotalInCents|price }}</strong></p>
+            {% if app.user and not app.user.verified %}
+                <a class="btn btn--primary btn--block" href="{{ path('app_verify_email_pending') }}">Confirmer mon email pour commander</a>
+            {% else %}
+                <a class="btn btn--primary btn--block" href="{{ path('app_checkout') }}">Commander</a>
+            {% endif %}
+        </aside>
+        </div>
     {% endif %}
 </div>

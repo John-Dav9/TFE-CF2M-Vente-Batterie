@@ -374,8 +374,8 @@ final class EmailVerificationTest extends WebTestCase
 
         $this->client->request('GET', '/panier');
 
-        self::assertSelectorExists('.cart-actions-bar a[href="/commande"]');
-        self::assertSelectorNotExists('.cart-actions-bar a[href="/compte/verification"]');
+        self::assertSelectorExists('.summary a[href="/commande"]');
+        self::assertSelectorNotExists('.summary a[href="/compte/verification"]');
     }
 
     public function testLePanierProposeDeConfirmerLEmailAUnCompteNonVerifie(): void
@@ -385,8 +385,8 @@ final class EmailVerificationTest extends WebTestCase
 
         $this->client->request('GET', '/panier');
 
-        self::assertSelectorTextContains('.cart-actions-bar a[href="/compte/verification"]', 'Confirmer mon email pour commander');
-        self::assertSelectorNotExists('.cart-actions-bar a[href="/commande"]');
+        self::assertSelectorTextContains('.summary a[href="/compte/verification"]', 'Confirmer mon email pour commander');
+        self::assertSelectorNotExists('.summary a[href="/commande"]');
     }
 
     public function testLePanierAnonymeProposeCommander(): void
@@ -395,7 +395,7 @@ final class EmailVerificationTest extends WebTestCase
 
         $this->client->request('GET', '/panier');
 
-        self::assertSelectorExists('.cart-actions-bar a[href="/commande"]');
+        self::assertSelectorExists('.summary a[href="/commande"]');
     }
 
     public function testLeBandeauDuCompteNAppraitQuePourUnCompteNonVerifie(): void

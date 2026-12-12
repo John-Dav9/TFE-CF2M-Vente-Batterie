@@ -46,7 +46,7 @@ final class EmailVerifier
 
         // Contexte volontairement scalaire : le message Messenger doit rester sérialisable.
         $email = (new TemplatedEmail())
-            ->from(new Address($this->from, 'Rythme & Frappe'))
+            ->from(new Address($this->from, 'DRUMORA'))
             ->to($user->getEmail())
             ->subject('Confirmez votre adresse email')
             ->htmlTemplate('emails/verify_email.html.twig')

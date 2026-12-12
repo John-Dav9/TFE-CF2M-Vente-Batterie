@@ -3,8 +3,9 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Accueil{% endblock %} | Rythme &amp; Frappe</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><circle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22%237c4dff%22/><circle cx=%2232%22 cy=%2232%22 r=%2218%22 fill=%22%23ffc82e%22/></svg>">
+        <title>{% block title %}Accueil{% endblock %} | DRUMORA</title>
+        <meta name="theme-color" content="#141416">
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/favicon.svg') }}">
         {% block head_meta %}{% endblock %}
         {% block stylesheets %}{% endblock %}
 
@@ -14,11 +15,11 @@
     </head>
     <body>
         <a class="skip-link" href="#contenu">Aller au contenu</a>
-        <header class="site-header">
+        <header class="site-header{% block header_modifier %}{% endblock %}">
             <div class="container header-bar">
                 {# Menu mobile sans JavaScript : case à cocher + étiquette, déroulant le panneau de navigation #}
                 <input type="checkbox" id="nav-toggle" class="nav-toggle visually-hidden" aria-label="Afficher le menu">
-                <a class="site-title" href="{{ path('app_home') }}">Rythme <span class="site-title__amp">&amp;</span> Frappe</a>
+                <a class="brand-logo" href="{{ path('app_home') }}" aria-label="DRUMORA, retour à l'accueil"><img class="brand-logo__mark" src="{{ asset('images/brand/monogramme-clair.svg') }}" alt="" width="32" height="32"><span class="brand-logo__word" aria-hidden="true">DRUM<span class="brand-logo__accent">ORA</span></span></a>
                 <div class="header-tools">
                     <twig:CartCounterComponent />
                     <label class="nav-burger" for="nav-toggle"><span class="nav-burger__bars" aria-hidden="true"></span><span class="nav-burger__text">Menu</span></label>
@@ -50,25 +51,58 @@
             </div>
         </header>
 
-        <main id="contenu" class="container">
-            {% for type, messages in app.flashes %}
-                {% for message in messages %}
-                    <div class="flash flash--{{ type }}" role="status">{{ message }}</div>
-                {% endfor %}
-            {% endfor %}
+        <main id="contenu" class="{% block main_class %}container page{% endblock %}">
+            {% set flashMessages = app.flashes %}
+            {% if flashMessages|length > 0 %}
+                <div class="flashes">
+                    {% for type, messages in flashMessages %}
+                        {% for message in messages %}
+                            <div class="flash flash--{{ type }}" role="status">{{ message }}</div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
 
             {% block body %}{% endblock %}
         </main>
 
         <footer class="site-footer">
             <div class="container">
-                <p class="site-footer__brand">Rythme &amp; Frappe</p>
-                <p>Rythme &amp; Frappe : boutique démonstrative de batterie et percussions (projet sandbox, aucun achat réel).</p>
-                <nav class="site-footer__links" aria-label="Informations légales">
-                    <a href="{{ path('app_legal_terms') }}">Conditions générales</a>
-                    <a href="{{ path('app_legal_privacy') }}">Confidentialité</a>
-                    <a href="{{ path('app_legal_notice') }}">Mentions légales</a>
-                </nav>
+                <div class="site-footer__grid">
+                    <div class="site-footer__about">
+                        <a class="brand-logo brand-logo--large" href="{{ path('app_home') }}" aria-label="DRUMORA, retour à l'accueil"><img class="brand-logo__mark" src="{{ asset('images/brand/monogramme-clair.svg') }}" alt="" width="40" height="40"><span class="brand-logo__word" aria-hidden="true">DRUM<span class="brand-logo__accent">ORA</span></span></a>
+                        <p class="site-footer__tagline">L'essence du rythme.</p>
+                        <p>Boutique démonstrative de batterie et percussions (projet sandbox, aucun achat réel).</p>
+                    </div>
+                    <nav class="site-footer__col" aria-labelledby="footer-shop">
+                        <h2 id="footer-shop" class="site-footer__heading">Boutique</h2>
+                        <ul>
+                            <li><a href="{{ path('app_catalogue') }}">Tout le catalogue</a></li>
+                            <li><a href="{{ path('app_cart') }}">Mon panier</a></li>
+                        </ul>
+                    </nav>
+                    <nav class="site-footer__col" aria-labelledby="footer-account">
+                        <h2 id="footer-account" class="site-footer__heading">Compte</h2>
+                        <ul>
+                            {% if is_granted('IS_AUTHENTICATED') %}
+                                <li><a href="{{ path('app_account') }}">Mon compte</a></li>
+                                <li><a href="{{ path('app_account_orders') }}">Mes commandes</a></li>
+                            {% else %}
+                                <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                                <li><a href="{{ path('app_register') }}">Inscription</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    <nav class="site-footer__col site-footer__links" aria-labelledby="footer-legal">
+                        <h2 id="footer-legal" class="site-footer__heading">Informations légales</h2>
+                        <ul>
+                            <li><a href="{{ path('app_legal_terms') }}">Conditions générales</a></li>
+                            <li><a href="{{ path('app_legal_privacy') }}">Confidentialité</a></li>
+                            <li><a href="{{ path('app_legal_notice') }}">Mentions légales</a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <p class="site-footer__copy">&copy; 2026 DRUMORA &mdash; Projet pédagogique CF2M</p>
             </div>
         </footer>
     </body>

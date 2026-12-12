@@ -259,6 +259,6 @@ final class CheckoutControllerTest extends WebTestCase
 
         $this->client->request('GET', '/panier');
 
-        self::assertSelectorExists('a.btn--cta[href="/commande"]');
+        self::assertSelectorExists('a.btn--primary[href="/commande"]');
     }
 }
