@@ -7,6 +7,9 @@
     <section class="gateway" aria-labelledby="gateway-title">
         <p class="gateway__banner" role="note">Mode simulation : aucun paiement réel</p>
         <h1 id="gateway-title" class="gateway__title">Paiement sécurisé</h1>
+        {% if rate_limit_message is defined %}
+            <p class="flash flash--error" role="alert">{{ rate_limit_message }}</p>
+        {% endif %}
         <p class="gateway__ref">Commande {{ order.reference }}</p>
         <p class="gateway__amount">{{ order.totalInCents|price }}</p>
 

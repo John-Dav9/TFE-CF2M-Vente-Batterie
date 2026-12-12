@@ -18,6 +18,24 @@ framework:
             limit: 5
             interval: '1 hour'
 
+        # Validation de commande : 10 soumissions par 10 minutes et par client (clé : UUID)
+        checkout:
+            policy: 'sliding_window'
+            limit: 10
+            interval: '10 minutes'
+
+        # Simulation de paiement : 20 POST par 10 minutes et par client (clé : UUID)
+        payment:
+            policy: 'sliding_window'
+            limit: 20
+            interval: '10 minutes'
+
+        # Écritures du back-office : 60 POST par 10 minutes, par utilisateur et IP (ADR 0005, décision 7)
+        admin_write:
+            policy: 'sliding_window'
+            limit: 60
+            interval: '10 minutes'
+
 when@test:
     framework:
         rate_limiter:
@@ -33,3 +51,15 @@ when@test:
                 policy: 'sliding_window'
                 limit: 1000
                 interval: '1 hour'
+            checkout:
+                policy: 'sliding_window'
+                limit: 1000
+                interval: '10 minutes'
+            payment:
+                policy: 'sliding_window'
+                limit: 1000
+                interval: '10 minutes'
+            admin_write:
+                policy: 'sliding_window'
+                limit: 1000
+                interval: '10 minutes'

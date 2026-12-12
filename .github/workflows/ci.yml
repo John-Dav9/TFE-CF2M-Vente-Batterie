@@ -69,8 +69,30 @@ jobs:
       - name: Audit de sécurité des dépendances (Composer)
         run: composer audit --locked
 
+      # L'auditeur interroge l'API GitHub sans jeton (aucune option dans Symfony AssetMapper) :
+      # les IP partagées des exécuteurs dépassent souvent la limite (403 « rate limit »).
+      # Nouvelle tentative avec attente ; seule une erreur d'accès à l'API (403, 429, 5xx,
+      # réseau) est tolérée, après épuisement des tentatives (avertissement visible).
+      # Une vulnérabilité réellement trouvée fait toujours échouer l'étape.
       - name: Audit des dépendances JavaScript (importmap)
-        run: php bin/console importmap:audit
+        shell: bash {0}
+        run: |
+          for tentative in 1 2 3 4; do
+            php bin/console importmap:audit --no-interaction > importmap-audit.log 2>&1
+            code=$?
+            cat importmap-audit.log
+            if [ "$code" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -Eq 'Error (403|429|5[0-9]{2}) auditing packages|Could not resolve host|Connection (timed out|refused)|Idle timeout|Operation timed out' importmap-audit.log; then
+              echo "::error::importmap:audit : vulnérabilité détectée ou erreur inattendue"
+              exit "$code"
+            fi
+            echo "::warning::importmap:audit : API GitHub indisponible (tentative ${tentative}/4)"
+            [ "$tentative" -lt 4 ] && sleep $((tentative * 30))
+          done
+          echo "::warning::importmap:audit non exécuté (API GitHub injoignable ou limitée) : à relancer plus tard"
+          exit 0
 
       - name: Lint du conteneur
         run: php bin/console lint:container
@@ -99,7 +121,8 @@ jobs:
     timeout-minutes: 30
     services:
       mariadb:
-        image: mariadb:11.4
+        # Épinglée par empreinte (11.4.14 au 2026-12-12) ; à renouveler à la main (hors Dependabot).
+        image: mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
         env:
           # Identifiants factices, base éphémère détruite avec le job.
           # Doctrine ajoute « _test » au nom de base en environnement test (app -> app_test).

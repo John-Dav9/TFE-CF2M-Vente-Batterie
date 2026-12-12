@@ -1,0 +1,5 @@
+# Réception des rapports de violation CSP (POST du navigateur, sans session ni authentification).
+csp_report:
+    path: /csp-report
+    methods: [POST]
+    defaults: { _controller: nelmio_security.csp_reporter_controller::indexAction }

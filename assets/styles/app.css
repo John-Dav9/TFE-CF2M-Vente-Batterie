@@ -171,6 +171,12 @@ code { font-size: .9em; padding: .1em .35em; background: var(--blanc); border: 1
 }
 .skip-link:focus { top: var(--s1); }
 
+/* Bandeau « site de démonstration » (visible quand le paiement factice est actif) : texte carbone sur orange */
+.demo-banner { background: var(--orange); color: var(--carbone); font-size: var(--t-libelle); font-weight: 700; line-height: 1.4; text-align: center; }
+.demo-banner p { margin: 0; padding: var(--s1) var(--marge); }
+.demo-banner a { color: var(--carbone); text-decoration: underline; }
+.demo-banner a:focus-visible { outline: 2px solid var(--carbone); outline-offset: 2px; }
+
 /* Surtitre numéroté (légende 12 px) */
 .eyebrow { margin: 0 0 var(--s2); font-size: var(--t-legende); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris-texte); }
 .eyebrow--accent { color: var(--orange); } /* uniquement sur fond carbone */
@@ -211,7 +217,11 @@ code { font-size: .9em; padding: .1em .35em; background: var(--blanc); border: 1
    5. En-tête et menus
    ========================================================================== */
 .site-header { position: relative; z-index: 30; background: var(--carbone); color: var(--blanc); }
-.site-header--overlay { position: absolute; inset: 0 0 auto 0; background: transparent; border-bottom: 1px solid rgb(255 255 255 / 20%); }
+/* .site-top regroupe le bandeau de démonstration et l'en-tête : sa hauteur est celle du bandeau (0 sans bandeau),
+   l'en-tête superposé de l'accueil se place donc juste dessous (top: 100 %), au-dessus du hero.
+   Un top: auto ne suffit pas : body est en flex, la position statique d'un élément absolu y vaut le haut du conteneur. */
+.site-top { position: relative; z-index: 30; }
+.site-header--overlay { position: absolute; top: 100%; left: 0; right: 0; background: transparent; border-bottom: 1px solid rgb(255 255 255 / 20%); }
 
 .header-bar {
     display: grid; grid-template-columns: 1fr auto; align-items: center;
@@ -290,7 +300,7 @@ code { font-size: .9em; padding: .1em .35em; background: var(--blanc); border: 1
 }
 
 /* Bureau : une seule rangée (logo, catégories au centre, compte et panier à droite) */
-@media (min-width: 1100px) {
+@media (min-width: 1280px) {
     .header-bar { grid-template-columns: auto 1fr auto; column-gap: var(--s4); }
     .nav-burger { display: none; }
     .header-tools { grid-column: 3; grid-row: 1; }
@@ -312,8 +322,11 @@ code { font-size: .9em; padding: .1em .35em; background: var(--blanc); border: 1
     .main-nav .submenu a:hover { background: var(--ivoire); color: var(--carbone); }
     .main-nav .has-sub:hover > .submenu, .main-nav .has-sub:focus-within > .submenu { display: flex; }
     .account-nav { justify-content: flex-end; flex-wrap: nowrap; }
+    /* Libellés sur une seule ligne (« Tout le catalogue », « Caisses claires ») */
+    .main-nav a, .account-nav a, .cart-counter { white-space: nowrap; padding-inline: .75rem; }
+    .header-bar { column-gap: var(--s3); }
 }
-@media (max-width: 1279px) { .account-nav__user { display: none; } }
+@media (max-width: 1439px) { .account-nav__user { display: none; } }
 
 /* ==========================================================================
    6. Accueil : hero, univers, collections, sélection, signature

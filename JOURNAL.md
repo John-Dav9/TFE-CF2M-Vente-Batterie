@@ -791,3 +791,25 @@ feat: refonte graphique DRUMORA (charte, Space Grotesk / Inter, maquettes, email
 ```
 
 ---
+
+## Étape 13 — PR 13c (durcissement)
+
+### 37. PR 13c
+
+**Prompt / commande**
+
+> oui, lance la PR 13c
+
+(puis une capture d'écran : bandeau de démonstration recouvrant l'en-tête de l'accueil, libellés du menu sur deux lignes)
+
+**Réponse de Claude**
+
+Lot 8 (`dev-symfony`) : paiement factice sous drapeau + bandeau, limiteurs, expiration des `pending_payment`, sanitisation des images, journaux d'audit, proxies, CSP Report-Only. Lot 9 (`devops`) : compose en 127.0.0.1, `DATABASE_URL` composée, nginx factorisé + configuration de préproduction, CI `importmap:audit` fiabilisée ; docs par `redacteur-docs`. Lot 10 (`testeur`) : 38 tests, 2 bugs du journal d'audit corrigés. En-tête corrigé par la session principale (`.site-top`, menu sans retour à la ligne). `verificateur` : OK, 657 tests. Signalé : `.env.local` écrasé (APP_SECRET de dev régénéré).
+
+Message de commit proposé :
+
+```
+feat: durcissement de la préproduction (paiement factice sous drapeau, bandeau de démo, limiteurs, expiration des commandes, sanitisation des images, journaux d'audit, proxies, CSP Report-Only, compose et nginx durcis, CI fiabilisée)
+```
+
+---

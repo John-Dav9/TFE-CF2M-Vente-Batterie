@@ -8,8 +8,8 @@ vich_uploader:
         products:
             uri_prefix: /uploads/products
             upload_destination: '%kernel.project_dir%/public/uploads/products'
-            # Nom unique garanti (évite les collisions entre fichiers homonymes)
-            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+            # Nom aléatoire : le nom d'origine du fichier téléversé n'est jamais conservé (ADR 0005, décision 4)
+            namer: Vich\UploaderBundle\Naming\UniqidNamer
             inject_on_load: false
             # Les anciens fichiers sont conservés : OrderItem::productImage (snapshot) doit rester
             # affichable dans l'historique des commandes (voir ADR 0001, décision 4).

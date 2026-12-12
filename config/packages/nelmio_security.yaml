@@ -1,0 +1,36 @@
+# Seule la politique CSP est portée par ce bundle (nonces) : les autres en-têtes de sécurité
+# (nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy) viennent de docker/nginx/security-headers.conf
+# et le HSTS de Caddy (ADR 0005, décision 4). Configuration écrite à la main (recette contrib non autorisée).
+nelmio_security:
+    # Pas d'en-têtes en double : clickjacking, nosniff et Referrer-Policy sont déjà posés par nginx
+    clickjacking:
+        paths: {}
+    content_type:
+        nosniff: false
+    referrer_policy:
+        enabled: false
+    csp:
+        # Pas d'en-tête hérité X-Content-Security-Policy (anciens IE / Safari)
+        compat_headers: false
+        # Journal des violations (canal « audit », visible en prod sur stderr au format JSON)
+        report_endpoint:
+            log_level: 'notice'
+            log_channel: 'audit'
+        # Report-Only d'abord : la politique ne bloque rien, le navigateur signale seulement les violations.
+        # Passage à `enforce` (mêmes directives) après une navigation complète, back-office compris.
+        report:
+            # Pas de repli « unsafe-inline » à côté du nonce (navigateurs sans CSP niveau 2 : hors périmètre)
+            level1_fallback: false
+            report-uri: '/csp-report'
+            default-src: ["'self'"]
+            # Nonce des scripts : importmap et module d'entrée (voir templates/base.html.twig)
+            script-src: ["'self'"]
+            # 'unsafe-inline' sur les styles : compromis assumé (barre de progression Turbo, attributs style)
+            style-src: ["'self'", "'unsafe-inline'"]
+            img-src: ["'self'", 'data:']
+            font-src: ["'self'"]
+            connect-src: ["'self'"]
+            form-action: ["'self'"]
+            frame-ancestors: ["'none'"]
+            base-uri: ["'self'"]
+            object-src: ["'none'"]

@@ -1,6 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
     globals:
+        # Paiement factice actif = site de démonstration : affiche le bandeau d'information (ADR 0005, décision 7)
+        fake_payment_enabled: '%env(bool:APP_FAKE_PAYMENT_ENABLED)%'
         # Informations de l'éditeur des pages légales (variables d'environnement, marqueurs « À COMPLÉTER » par défaut)
         legal:
             publisher: '%env(LEGAL_PUBLISHER)%'

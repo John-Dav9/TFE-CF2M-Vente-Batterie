@@ -13,6 +13,12 @@ use App\Entity\Order;
 interface PaymentGatewayInterface
 {
     /**
+     * Indique si le paiement est ouvert (passerelle factice désactivée hors démonstration, ADR 0005).
+     * Quand elle renvoie false, aucune commande n'est créée et la page de paiement n'existe pas.
+     */
+    public function isAvailable(): bool;
+
+    /**
      * Démarre le paiement d'une commande en attente.
      *
      * @return string URL vers laquelle rediriger le client

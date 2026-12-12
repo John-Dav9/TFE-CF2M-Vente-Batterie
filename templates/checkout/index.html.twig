@@ -6,6 +6,10 @@
     <h1>Valider ma commande</h1>
     <p class="lead">Indiquez votre adresse de livraison pour passer au paiement.</p>
 
+    {% if rate_limit_message is defined %}
+        <p class="flash flash--error" role="alert">{{ rate_limit_message }}</p>
+    {% endif %}
+
     {% for notice in cart.notices %}
         <div class="flash flash--error" role="status">{{ notice }}</div>
     {% endfor %}
