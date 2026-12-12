@@ -88,6 +88,24 @@ class OrderRepository extends ServiceEntityRepository
     }
 
     /**
+     * Commandes en attente de paiement créées avant la date donnée (les plus anciennes d'abord).
+     *
+     * @return list<Order>
+     */
+    public function findPendingPaymentCreatedBefore(\DateTimeImmutable $before, int $limit = 100): array
+    {
+        return $this->createQueryBuilder('o')
+            ->where('o.status = :status')
+            ->andWhere('o.createdAt < :before')
+            ->setParameter('status', OrderStatus::PendingPayment)
+            ->setParameter('before', $before)
+            ->orderBy('o.createdAt', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Nombre de commandes dans un statut donné (tableau de bord).
      */
     public function countByStatus(OrderStatus $status): int

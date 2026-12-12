@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commandes fermées{% endblock %}
+
+{% block body %}
+    <h1>Commandes fermées</h1>
+    <p class="lead">Le paiement n'est pas disponible sur ce site : aucune commande ne peut être passée pour le moment.</p>
+    <p><a class="btn btn--ghost" href="{{ path('app_cart') }}">Retour au panier</a> <a class="btn btn--ghost" href="{{ path('app_catalogue') }}">Continuer mes achats</a></p>
+{% endblock %}

@@ -11,6 +11,7 @@ use App\Payment\PaymentResult;
 use App\Repository\ProductRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Workflow\WorkflowInterface;
 
@@ -26,10 +27,26 @@ final class PaymentService
         private readonly OrderService $orderService,
         #[Target('order_process')]
         private readonly WorkflowInterface $orderProcess,
+        private readonly LoggerInterface $paymentLogger,
     ) {
     }
 
     public function handleOutcome(Order $order, PaymentOutcome $outcome): PaymentResult
+    {
+        $result = $this->process($order, $outcome);
+
+        // Canal « payment » : référence, issue, application effective, montant en centimes ; jamais d'email ni d'adresse.
+        $this->paymentLogger->info('Issue de paiement.', [
+            'order' => $order->getReference(),
+            'outcome' => $outcome->name,
+            'applied' => $result->applied,
+            'amount_in_cents' => $order->getTotalInCents(),
+        ]);
+
+        return $result;
+    }
+
+    private function process(Order $order, PaymentOutcome $outcome): PaymentResult
     {
         return match ($outcome) {
             PaymentOutcome::Succeeded => $this->pay($order),

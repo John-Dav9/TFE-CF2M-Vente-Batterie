@@ -13,6 +13,8 @@ parameters:
     app.demo_photos_dir: '%kernel.project_dir%/fixtures/photos'
     # Mot de passe factice commun des comptes de démonstration (page /demo)
     app.demo_password: 'demo1234'
+    # Durée (intervalle ISO 8601) au-delà de laquelle une commande « en attente de paiement » est annulée
+    app.pending_order_ttl: 'PT24H'
     # Expéditeur des emails transactionnels (confirmation de commande)
     app.mailer_from: '%env(MAILER_FROM)%'
 

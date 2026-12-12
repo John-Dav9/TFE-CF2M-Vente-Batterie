@@ -4,7 +4,7 @@
 
 Fichiers concernés : `.github/workflows/ci.yml` (workflow « CI ») et `.github/dependabot.yml`.
 
-Ce document décrit la PR 13a (CI). Le déploiement (`deploy.yml`, environnement `preprod`) et le job de construction des images (`image`, GHCR) viendront en PR 13d (voir ADR 0005, décision 10 et 11).
+Ce document décrit la CI, créée en PR 13a et durcie en PR 13c (audit importmap avec nouvelles tentatives, image MariaDB épinglée par empreinte). Le déploiement (`deploy.yml`, environnement `preprod`) et le job de construction des images (`image`, GHCR) viendront en PR 13d (voir ADR 0005, décisions 10 et 11).
 
 ## Déclencheurs
 
@@ -38,7 +38,7 @@ Sans base de données, `ubuntu-latest`, délai maximal 20 minutes.
 | 6 | Valider `composer.json` | `composer validate --strict --no-check-publish` |
 | 7 | Installer les dépendances | `composer install --no-interaction --no-progress --prefer-dist` |
 | 8 | Audit Composer | `composer audit --locked` |
-| 9 | Audit importmap | `php bin/console importmap:audit` (interroge un service externe) |
+| 9 | Audit importmap | `php bin/console importmap:audit`, avec nouvelles tentatives (voir ci-dessous) |
 | 10 | Lint du conteneur | `php bin/console lint:container` |
 | 11 | Lint Twig | `php bin/console lint:twig templates/` |
 | 12 | Lint YAML | `php bin/console lint:yaml config/` |
@@ -47,9 +47,19 @@ Sans base de données, `ubuntu-latest`, délai maximal 20 minutes.
 | 15 | PHPStan | `composer phpstan -- --no-progress --error-format=github` (niveau 8, annotations sur la PR) |
 | 16 | PHP-CS-Fixer | `composer cs-check` (aucune modification, échec si un écart existe) |
 
+#### Audit importmap : tentatives et tolérance
+
+L'auditeur interroge l'API GitHub sans jeton ; les IP partagées des exécuteurs dépassent souvent la limite. L'étape 9 (`importmap:audit`, shell `bash {0}`) fonctionne ainsi :
+
+- jusqu'à **4 tentatives**, avec une attente de 30 s, 60 s puis 90 s entre elles ;
+- une erreur d'**accès à l'API** (HTTP 403, 429 ou 5xx, résolution DNS, connexion ou délai dépassé) est tolérée après la quatrième tentative : avertissement `::warning::`, l'étape passe ;
+- toute autre sortie non nulle (vulnérabilité détectée, erreur inattendue) **fait échouer** l'étape immédiatement.
+
+Le filtrage repose sur le texte de sortie de la commande : une évolution de son message d'erreur peut faire basculer une panne d'API en échec (ou l'inverse). À surveiller lors des mises à jour de `symfony/asset-mapper`.
+
 ### Job `tests` (Tests : PHPUnit et couverture)
 
-Délai maximal 30 minutes. Service `mariadb:11.4` :
+Délai maximal 30 minutes. Service `mariadb:11.4`, image épinglée par empreinte (`mariadb:11.4@sha256:…`, version 11.4.14 au 2026-12-12) :
 - variables `MARIADB_DATABASE: app_test`, `MARIADB_USER: app`, `MARIADB_PASSWORD` et `MARIADB_ROOT_PASSWORD` factices ;
 - port `3306` publié sur l'hôte du runner ;
 - contrôle de santé `healthcheck.sh --connect --innodb_initialized` (intervalle 10 s, 10 tentatives).
@@ -88,8 +98,8 @@ Variable d'environnement du job : `DATABASE_URL=mysql://app:ci_password@127.0.0.
   - `github-actions` : un groupe unique `actions` (label `dependencies`, `ci`).
   - `docker` (répertoire `/docker/php`, donc `docker/php/Dockerfile`) : les versions majeures et mineures de `php` sont **ignorées** ; le passage à une nouvelle version de PHP se décide à la main.
 - Limites connues :
-  - l'image du service `mariadb:11.4` (dans `ci.yml`) n'est pas épinglée par empreinte et n'est pas suivie par Dependabot (cette entrée ne couvre que les `uses:` des actions) ;
-  - `compose.yaml` n'est pas couvert par l'entrée `docker` (seul `docker/php` l'est).
+  - l'image du service `mariadb:11.4` (dans `ci.yml`) est épinglée par empreinte, mais **pas suivie par Dependabot** (cette entrée ne couvre que les `uses:` des actions) : son empreinte se renouvelle à la main, en modifiant `ci.yml` ;
+  - `compose.yaml` n'est pas couvert par l'entrée `docker` (seul `docker/php` l'est). Les images de dev sont épinglées par version seulement (`axllent/mailpit:v1.34.1`, `nginx:1.27-alpine`, `phpmyadmin:5`, `mariadb:11.4`), sans empreinte.
 
 ## Reproduire une étape en local
 
@@ -135,7 +145,8 @@ En local, `composer coverage` affiche le rapport texte sur la sortie standard et
 | `cs-check` échoue | Code non formaté | `composer cs-fix`, puis commit |
 | PHPStan échoue sur un code correct | Cache de test non réchauffé en local | `APP_ENV=test php bin/console cache:warmup`, relancer |
 | `composer audit` échoue | Alerte sur une dépendance | Mettre à jour le paquet. Si c'est impossible, ajouter `audit.ignore` commenté et daté (ADR 0005) |
-| `importmap:audit` échoue | Alerte sur un paquet JavaScript, ou service externe indisponible | Mettre à jour le paquet (`php bin/console importmap:update`), ou relancer si le service est en panne |
+| `importmap:audit` échoue | Alerte sur un paquet JavaScript (échec immédiat) | Mettre à jour le paquet (`php bin/console importmap:update`) |
+| `importmap:audit` en avertissement seul | API GitHub indisponible ou limitée après 4 tentatives (l'étape passe) | Relancer le workflow plus tard (`gh run rerun <id> --failed`) ; ce n'est pas une vulnérabilité |
 | `schema:validate` échoue | Mapping modifié sans migration | `make:migration`, puis `doctrine:migrations:migrate -n`. Jamais `doctrine:schema:update --force` |
 | `tests` : base absente ou tables déjà présentes (en local) | Volume de dev mal initialisé | Voir la section « Base de test `app_test` » de [docker-setup.md](docker-setup.md#base-de-test-app_test) |
 | Service MariaDB non prêt, délai dépassé | Démarrage lent du runner | Relancer le job |

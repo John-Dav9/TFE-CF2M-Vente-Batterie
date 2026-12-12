@@ -13,6 +13,7 @@ final class CheckoutException extends \DomainException
     public const CART_CHANGED = 'cart_changed';
     public const BLOCKED = 'blocked';
     public const EMAIL_NOT_VERIFIED = 'email_not_verified';
+    public const PAYMENT_UNAVAILABLE = 'payment_unavailable';
 
     private function __construct(string $message, private readonly string $reason)
     {
@@ -37,6 +38,11 @@ final class CheckoutException extends \DomainException
     public static function emailNotVerified(): self
     {
         return new self('Vérifiez votre adresse email avant de passer commande.', self::EMAIL_NOT_VERIFIED);
+    }
+
+    public static function paymentUnavailable(): self
+    {
+        return new self('Les commandes sont fermées : le paiement n\'est pas disponible sur ce site.', self::PAYMENT_UNAVAILABLE);
     }
 
     public function getReason(): string

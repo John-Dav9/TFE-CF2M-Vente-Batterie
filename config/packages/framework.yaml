@@ -13,3 +13,12 @@ when@test:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
+
+when@prod:
+    framework:
+        # Derrière Caddy puis nginx (ADR 0005, décision 2) : seuls les proxys listés dans TRUSTED_PROXIES
+        # (sous-réseau Docker fixe) peuvent fixer l'IP et le schéma. Jamais x-forwarded-host (usurpation d'hôte :
+        # l'hôte reste contrôlé par trusted_hosts) ; vides dans .env : aucun proxy de confiance, aucune restriction d'hôte.
+        trusted_proxies: '%env(TRUSTED_PROXIES)%'
+        trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']
+        trusted_hosts: '%env(TRUSTED_HOSTS)%'

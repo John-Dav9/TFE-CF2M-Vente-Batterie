@@ -15,7 +15,7 @@ final class FakePaymentGatewayTest extends TestCase
 {
     public function testLaPasserelleFactriceImplementeLInterface(): void
     {
-        $passerelle = new FakePaymentGateway($this->createStub(UrlGeneratorInterface::class));
+        $passerelle = new FakePaymentGateway($this->createStub(UrlGeneratorInterface::class), true);
 
         self::assertInstanceOf(PaymentGatewayInterface::class, $passerelle);
     }
@@ -29,8 +29,14 @@ final class FakePaymentGatewayTest extends TestCase
             ->with('app_fake_payment', ['id' => $commande->getId()])
             ->willReturn('/paiement/simulation/'.$commande->getId());
 
-        $url = (new FakePaymentGateway($generateur))->startPayment($commande);
+        $url = (new FakePaymentGateway($generateur, true))->startPayment($commande);
 
         self::assertSame('/paiement/simulation/'.$commande->getId(), $url);
+    }
+
+    public function testIsAvailableReflèteLIndicateur(): void
+    {
+        self::assertTrue((new FakePaymentGateway($this->createStub(UrlGeneratorInterface::class), true))->isAvailable());
+        self::assertFalse((new FakePaymentGateway($this->createStub(UrlGeneratorInterface::class), false))->isAvailable());
     }
 }

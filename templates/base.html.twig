@@ -5,16 +5,25 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Accueil{% endblock %} | DRUMORA</title>
         <meta name="theme-color" content="#141416">
+        {# Nonce CSP lu par Turbo pour ses éléments injectés (ADR 0005, décision 4) #}
+        <meta name="csp-nonce" content="{{ csp_nonce('script') }}">
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/favicon.svg') }}">
         {% block head_meta %}{% endblock %}
         {% block stylesheets %}{% endblock %}
 
         {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
+            {% block importmap %}{{ importmap('app', {nonce: csp_nonce('script')}) }}{% endblock %}
         {% endblock %}
     </head>
     <body>
         <a class="skip-link" href="#contenu">Aller au contenu</a>
+        {# Bandeau + en-tête groupés : l'en-tête superposé de l'accueil se place juste sous le bandeau #}
+        <div class="site-top">
+        {% if fake_payment_enabled %}
+            <div class="demo-banner" role="region" aria-label="Information sur le site">
+                <p>Site de démonstration &mdash; aucun paiement réel</p>
+            </div>
+        {% endif %}
         <header class="site-header{% block header_modifier %}{% endblock %}">
             <div class="container header-bar">
                 {# Menu mobile sans JavaScript : case à cocher + étiquette, déroulant le panneau de navigation #}
@@ -50,6 +59,7 @@
                 </div>
             </div>
         </header>
+        </div>
 
         <main id="contenu" class="{% block main_class %}container page{% endblock %}">
             {% set flashMessages = app.flashes %}

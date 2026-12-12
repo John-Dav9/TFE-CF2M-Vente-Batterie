@@ -8,6 +8,7 @@ use App\Cart\Cart;
 use App\Entity\Order;
 use App\Entity\User;
 use App\Exception\CheckoutException;
+use App\Payment\PaymentGatewayInterface;
 use App\Repository\OrderRepository;
 use App\ValueObject\ShippingAddress;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,6 +29,7 @@ final class CheckoutService
         private readonly EntityManagerInterface $entityManager,
         private readonly OrderRepository $orders,
         private readonly ClockInterface $clock,
+        private readonly PaymentGatewayInterface $paymentGateway,
         #[Target('order_process')]
         private readonly WorkflowInterface $orderProcess,
     ) {
@@ -39,10 +41,15 @@ final class CheckoutService
     }
 
     /**
-     * @throws CheckoutException email non vérifié, panier vide ou modifié, ou transition « checkout » bloquée
+     * @throws CheckoutException paiement indisponible, email non vérifié, panier vide ou modifié, ou transition « checkout » bloquée
      */
     public function placeOrder(User $customer, ShippingAddress $address, string $cartFingerprint): Order
     {
+        // Avant toute lecture ou écriture : sans paiement ouvert, aucune commande ne doit naître (ADR 0005, décision 4).
+        if (!$this->paymentGateway->isAvailable()) {
+            throw CheckoutException::paymentUnavailable();
+        }
+
         // Défense en profondeur : #[RequireVerifiedEmail] redirige déjà en amont (ADR 0005, décision 5).
         if (!$customer->isVerified()) {
             throw CheckoutException::emailNotVerified();
