@@ -2,21 +2,22 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head><meta charset="utf-8"><title>Remboursement de votre commande {{ order.reference }}</title></head>
-<body style="margin:0;padding:24px;background:#fff8ee;font-family:Nunito,Arial,sans-serif;color:#1f1b3a;">
-    <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:18px;border-top:6px solid #5a2bd9;padding:24px;">
-        <h1 style="margin:0 0 8px;font-family:Fredoka,Arial,sans-serif;font-size:24px;color:#4527a0;">Rythme &amp; Frappe</h1>
+<body style="margin:0;padding:24px;background:#F5F3EF;font-family:Inter,Helvetica,Arial,sans-serif;color:#141416;">
+    <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #E4E1DA;">
+        <div style="background:#141416;padding:16px 24px;font-family:'Space Grotesk',Helvetica,Arial,sans-serif;font-size:24px;font-weight:bold;letter-spacing:1px;color:#ffffff;">DRUM<span style="color:#FF6933;">ORA</span></div>
+        <div style="padding:24px;">
         <p style="margin:0 0 16px;">Bonjour {{ order.customer.firstName }}, votre commande a été remboursée.</p>
         <p style="margin:0 0 16px;"><strong>Référence : {{ order.reference }}</strong><br>Remboursée le {{ order.refundedAt|date('d/m/Y à H:i') }}</p>
 
         <table role="presentation" width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;">
             <thead>
-                <tr style="background:#f1ebff;text-align:left;">
+                <tr style="background:#F5F3EF;text-align:left;">
                     <th>Produit</th><th>Prix unitaire</th><th>Quantité</th><th style="text-align:right;">Total</th>
                 </tr>
             </thead>
             <tbody>
                 {% for item in order.items %}
-                    <tr style="border-bottom:1px solid #e8dfd0;">
+                    <tr style="border-bottom:1px solid #E4E1DA;">
                         <td>{{ item.productName }}</td>
                         <td>{{ item.unitPriceInCents|price }}</td>
                         <td>{{ item.quantity }}</td>
@@ -27,7 +28,8 @@
         </table>
         <p style="margin:16px 0;font-size:18px;text-align:right;"><strong>Montant remboursé : {{ order.totalInCents|price }}</strong></p>
 
-        <p style="margin:24px 0 0;color:#5b6078;font-size:14px;">Boutique de démonstration : aucun remboursement réel n'a été effectué.</p>
+        <p style="margin:24px 0 0;color:#5C5C66;font-size:14px;">Boutique de démonstration : aucun remboursement réel n'a été effectué.</p>
+        </div>
     </div>
 </body>
 </html>

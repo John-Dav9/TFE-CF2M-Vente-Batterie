@@ -163,7 +163,7 @@ final class CartLiveComponentTest extends KernelTestCase
         self::assertCount(0, $this->panier()->render()->crawler()->filter('a[href="/commande"]'), 'Pas de lien « Commander » pour un panier vide.');
 
         $this->ajouter($this->produit(), 1);
-        $lien = $this->panier()->render()->crawler()->filter('a.btn--cta[href="/commande"]');
+        $lien = $this->panier()->render()->crawler()->filter('a.btn--primary[href="/commande"]');
 
         self::assertCount(1, $lien);
         self::assertSame('Commander', trim($lien->text()));

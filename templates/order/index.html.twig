@@ -7,7 +7,7 @@
 
     {% if orders is empty %}
         <p class="empty">Vous n'avez pas encore passé de commande.</p>
-        <p><a class="button" href="{{ path('app_catalogue') }}">Parcourir le catalogue</a></p>
+        <p><a class="btn btn--primary" href="{{ path('app_catalogue') }}">Parcourir le catalogue</a></p>
     {% else %}
         <table class="cart-table">
             <thead>

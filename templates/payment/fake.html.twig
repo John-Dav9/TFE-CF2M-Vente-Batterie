@@ -3,6 +3,7 @@
 {% block title %}Paiement de la commande {{ order.reference }}{% endblock %}
 
 {% block body %}
+    <div class="checkout checkout--payment">
     <section class="gateway" aria-labelledby="gateway-title">
         <p class="gateway__banner" role="note">Mode simulation : aucun paiement réel</p>
         <h1 id="gateway-title" class="gateway__title">Paiement sécurisé</h1>
@@ -18,4 +19,15 @@
 
         <p class="gateway__back"><a href="{{ path('app_account_order_show', {id: order.id}) }}">Retour à la commande</a></p>
     </section>
+
+    <aside class="panel summary" aria-labelledby="summary-title">
+        <h2 id="summary-title" class="summary__title">Votre commande</h2>
+        <ul class="summary__lines">
+            {% for item in order.items %}
+                <li><span>{{ item.productName }} &times; {{ item.quantity }}</span><span>{{ item.lineTotalInCents|price }}</span></li>
+            {% endfor %}
+        </ul>
+        <p class="summary__total"><span>Total</span> <strong>{{ order.totalInCents|price }}</strong></p>
+    </aside>
+    </div>
 {% endblock %}

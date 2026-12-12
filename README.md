@@ -28,6 +28,8 @@ Choix de la famille ou des sortes d'instruments :
 **Objectif** : Présentation d'une famille d'instruments de musique [Batterie et percussions] Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
 L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
 
+**Identité** : le site s'appelle **DRUMORA** (slogan « L'essence du rythme. »). Charte graphique et polices : voir [overview.md](docs/architecture/overview.md#front-end-et-identité-visuelle).
+
 **Public cible** : Passionnés de musique et [Batterie et percussions].
 
 **Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. Il sera traduit dans un second temps en anglais, néerlandais et espagnol (le français restant la langue principale).

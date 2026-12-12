@@ -51,13 +51,13 @@ final class CatalogueControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Aucun produit pour le moment');
     }
 
-    public function testAccueilLimiteAHuitNouveautes(): void
+    public function testAccueilLimiteAQuatreProduits(): void
     {
         ProductFactory::createMany(10, ['category' => $this->sousCategorie()]);
 
         $crawler = $this->client->request('GET', '/');
 
-        self::assertCount(8, $crawler->filter('.product-card'));
+        self::assertCount(4, $crawler->filter('.product-card'));
     }
 
     public function testMenuListeRacinesEtSousCategories(): void

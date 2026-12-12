@@ -9,6 +9,8 @@
 parameters:
     # Dossier où les fixtures de démo écrivent les images produits (même dossier que le mapping Vich)
     app.demo_images_dir: '%kernel.project_dir%/public/uploads/products'
+    # Photos de démo versionnées : une par sous-catégorie, `<slug>.(jpg|jpeg|png|webp)` (repli sur l'image GD si absente)
+    app.demo_photos_dir: '%kernel.project_dir%/fixtures/photos'
     # Mot de passe factice commun des comptes de démonstration (page /demo)
     app.demo_password: 'demo1234'
     # Expéditeur des emails transactionnels (confirmation de commande)
@@ -46,3 +48,5 @@ when@test:
     parameters:
         # Les tests n'écrivent pas dans public/uploads
         app.demo_images_dir: '%kernel.project_dir%/var/test-demo-images'
+        # Les tests ne dépendent pas des photos fournies par l'utilisateur
+        app.demo_photos_dir: '%kernel.project_dir%/var/test-demo-photos'

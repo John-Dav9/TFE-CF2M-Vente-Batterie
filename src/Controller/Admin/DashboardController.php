@@ -47,7 +47,7 @@ final class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()
-            ->setTitle('Rythme & Frappe — Administration');
+            ->setTitle('DRUMORA — Administration');
     }
 
     public function configureMenuItems(): iterable

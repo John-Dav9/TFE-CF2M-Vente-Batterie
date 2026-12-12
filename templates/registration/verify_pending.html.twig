@@ -15,7 +15,7 @@
 
         <form method="post" action="{{ path('app_verify_email_resend') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
-            <button type="submit" class="btn btn--cta">Renvoyer l'email de confirmation</button>
+            <button type="submit" class="btn btn--primary">Renvoyer l'email de confirmation</button>
         </form>
     </section>
 {% endblock %}

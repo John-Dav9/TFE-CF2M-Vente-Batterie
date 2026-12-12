@@ -59,7 +59,7 @@ final class PasswordResetService
 
         // Contexte volontairement scalaire : le message Messenger doit rester sérialisable.
         $message = (new TemplatedEmail())
-            ->from(new Address($this->from, 'Rythme & Frappe'))
+            ->from(new Address($this->from, 'DRUMORA'))
             ->to($user->getEmail())
             ->subject('Réinitialisation de votre mot de passe')
             ->htmlTemplate('emails/reset_password.html.twig')

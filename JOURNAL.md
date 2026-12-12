@@ -747,3 +747,47 @@ feat: vérification d'email avant commande, mot de passe oublié, pages légales
 ```
 
 ---
+
+## Refonte graphique DRUMORA
+
+### 35. Refonte DRUMORA
+
+**Prompt / commande**
+
+> branche créée
+
+(puis « ok, continue tu peux recuperer les images depuis figma directement », « c'est fini ?? », « ok, continue. mais il y a encore des images manquantes. donne moi la liste de tous les images manquante si tu ne peux pas les avoir »)
+
+**Réponse de Claude**
+
+Charte DRUMORA lue, logo / monogramme / favicon et 5 photos exportés du Figma, 11 maquettes de pages transmises à `dev-symfony` : polices Space Grotesk / Inter, CSS sur variables, accueil et pages alignés sur les maquettes, emails, renommage en DRUMORA ; `redacteur-docs` : README et vue d'ensemble ; `verificateur` : OK, 599 tests. Contrastes ajustés (texte secondaire `#5F5F68`). Liste fournie des images manquantes : 2 photos d'univers (caisses claires, accessoires) et 61 photos de produits (ou 17, une par sous-catégorie), à générer dans le style Figma, sans visuels officiels des marques.
+
+Message de commit proposé :
+
+```
+feat: refonte graphique DRUMORA (charte, Space Grotesk / Inter, accueil et pages alignés sur les maquettes, emails)
+```
+
+---
+
+### 36. Photos de démo par produit et correctif nginx
+
+**Prompt / commande**
+
+> une photo par sous-catégorie, 17 images
+
+(puis « oui. tu tu les integre au site », « tout a l'heur j'ai cru voir 63 images a generer », « t'inquiete pas tu peux generer toutes les images que tu veux, par categorie et par produit »)
+
+**Réponse de Claude**
+
+Correction : 16 sous-catégories, pas 17. `dev-symfony` : `DemoPhotoImporter` (photo produit > sous-catégorie > image GD, réencodage sans EXIF). Session principale : 79 photos générées dans le Figma DRUMORA (16 + 63, crédits IA Figma), converties en JPEG dans `fixtures/photos/`. `verificateur` a trouvé un bug nginx présent depuis l'étape 12 (miniatures jamais générées, source de `index.php` servi) corrigé par `devops`. `verificateur` : OK, 607 tests ; 63 images distinctes.
+
+Puis « tu n'as pas encore rajouté les images sur le site. il faut le faire avant que je commit » : photos bien servies, mais le navigateur gardait les anciennes images GD (mêmes URL) ; `dev-symfony` nomme les photos `<slug>-<8 hex sha1>.jpg`, `verificateur` : OK, 608 tests.
+
+Message de commit proposé :
+
+```
+feat: refonte graphique DRUMORA (charte, Space Grotesk / Inter, maquettes, emails, photos de démo par produit) ; fix: nginx, génération des miniatures
+```
+
+---

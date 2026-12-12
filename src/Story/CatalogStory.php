@@ -10,7 +10,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Zenstruck\Foundry\Story;
 
 /**
- * Catalogue de démonstration : catégories (2 niveaux), produits et images générées avec GD.
+ * Catalogue de démonstration : catégories (2 niveaux), produits et images.
+ * Image d'un produit : copie de la photo de sa sous-catégorie (`fixtures/photos/`, voir DemoPhotoImporter)
+ * si elle existe, sinon image générée avec GD (DemoImageGenerator).
  * Les données viennent de DemoCatalog (listes en dur, déterministes).
  * Les images sont écrites dans le dossier `app.demo_images_dir` (public/uploads/products, créé au besoin).
  */
@@ -19,12 +21,15 @@ final class CatalogStory extends Story
     public function __construct(
         #[Autowire('%app.demo_images_dir%')]
         private readonly string $imagesDir,
+        #[Autowire('%app.demo_photos_dir%')]
+        private readonly string $photosDir,
     ) {
     }
 
     public function build(): void
     {
         $generateur = new DemoImageGenerator($this->imagesDir);
+        $photos = new DemoPhotoImporter($this->photosDir, $this->imagesDir);
 
         foreach (DemoCatalog::categories() as $positionRacine => $donneesRacine) {
             $racine = CategoryFactory::createOne([
@@ -51,7 +56,7 @@ final class CatalogStory extends Story
                         'priceInCents' => $prix,
                         'stock' => $stock,
                         'isActive' => $produit[5] ?? true,
-                        'imageFilename' => $generateur->generate($marque, $nom, $donneesRacine['color']),
+                        'imageFilename' => $photos->import($sous->getSlug(), $nom) ?? $generateur->generate($marque, $nom, $donneesRacine['color']),
                     ]);
                 }
             }

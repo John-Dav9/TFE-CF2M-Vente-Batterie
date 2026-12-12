@@ -10,7 +10,7 @@
 
     {% if is_granted('ORDER_PAY', order) %}
         <p>
-            <a href="{{ path('app_fake_payment', {id: order.id}) }}" class="btn btn--cta">Payer ma commande</a>
+            <a href="{{ path('app_fake_payment', {id: order.id}) }}" class="btn btn--primary">Payer ma commande</a>
         </p>
     {% endif %}
 
