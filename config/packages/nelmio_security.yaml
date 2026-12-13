@@ -1,6 +1,6 @@
 # Seule la politique CSP est portée par ce bundle (nonces) : les autres en-têtes de sécurité
 # (nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy) viennent de docker/nginx/security-headers.conf
-# et le HSTS de Caddy (ADR 0005, décision 4). Configuration écrite à la main (recette contrib non autorisée).
+# et le HSTS du nginx de l'hôte (ADR 0005, décision 4). Configuration écrite à la main (recette contrib non autorisée).
 nelmio_security:
     # Pas d'en-têtes en double : clickjacking, nosniff et Referrer-Policy sont déjà posés par nginx
     clickjacking:

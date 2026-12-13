@@ -1,0 +1,39 @@
+# Contexte de build Docker : tout ce qui n'a rien à faire dans une image.
+.git
+.github
+.claude
+.idea
+documentation-dev
+docs
+deploy
+tests
+var
+vendor
+node_modules
+
+# Secrets et environnement local
+.env.local
+.env.local.php
+.env.*.local
+.env.test
+/deploy/app.env*
+
+# Fichiers volumineux ou générés (jamais copiés : uploads et miniatures sont des volumes)
+public/uploads
+public/media
+public/assets
+public/bundles
+assets/vendor
+
+# Outillage et documents de travail
+.phpunit.cache
+.php-cs-fixer.cache
+phpunit.dist.xml
+phpstan.dist.neon
+.php-cs-fixer.dist.php
+*.md
+Cahier des charges*
+compose*.yaml
+*.env
+!deploy/app.env.example
+*.htpasswd

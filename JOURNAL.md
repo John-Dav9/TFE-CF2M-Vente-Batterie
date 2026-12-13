@@ -813,3 +813,41 @@ feat: durcissement de la préproduction (paiement factice sous drapeau, bandeau 
 ```
 
 ---
+
+## Étape 13 — PR 13d (déploiement)
+
+### 38. PR 13d, lots 11 et 12
+
+**Prompt / commande**
+
+> c'est mergé, lance la PR 13d
+
+**Réponse de Claude**
+
+Lot 11 (`devops`) : Dockerfile multi-stage (prod, nginx-prod, seeder, dev), `compose.prod.yaml`, Caddy, scripts `deploy/` (gate, deploy avec retour automatique, reset 04:00, sauvegarde), job CI `image` et workflow `deploy`, tout paramétré sans valeur réelle ; essai prod local complet. Lot 12 (`redacteur-docs`) : procédure `docs/devops/vps-preprod.md` et docs mises à jour. Déploiement automatique conditionné par la variable `PREPROD_ENABLED`. `verificateur` : OK, 657 tests. Lots 13 et 14 en attente des informations serveur / domaine / GitHub / mentions légales.
+
+Message de commit proposé :
+
+```
+feat: déploiement de préproduction (images multi-stage prod / nginx / seeder, compose.prod, Caddy, scripts deploy / reset / backup / gate, workflows image et deploy, fixtures exclues hors dev) ; docs: procédure VPS
+```
+
+---
+
+### 39. Adaptation au VPS partagé
+
+**Prompt / commande**
+
+> (deux analyses collées, produites par un autre assistant ayant inspecté le VPS : ports 80 / 443 tenus par le nginx de l'hôte + Certbot pour six sites, briefing « Prépare l'étape 13d (déploiement préproduction) pour mon VPS, en respectant l'ADR 0005, sauf sur ces points imposés par le serveur… » : Ubuntu 24.04, Docker 29.7, proxy vers 127.0.0.1:4005, réseau 172.30.0.0/24, chemin /home/john_david/TFE_BATTERIE/app, construction sur le VPS, configuration hors Git ; question « Qui les écrit ? »)
+
+**Réponse de Claude**
+
+Les fichiers de production sont écrits par Claude Code dans le dépôt (déjà présents mais non commités, d'où le diagnostic de l'autre assistant). Option A : amendement 1 de l'ADR 0005 (`architecte`) ; `devops` supprime Caddy, publie seulement 127.0.0.1:4005 / 4006, réseau unique 172.30.0.0/24, Mailpit protégé par Mailpit, modèle de configuration du nginx hôte, construction sur le VPS ; `redacteur-docs` réécrit `docs/devops/vps-preprod.md`. Dépôt public contrôlé : aucun secret ; cahier des charges de l'école publié (à valider avec l'école). `verificateur` : OK, 657 tests.
+
+Message de commit proposé :
+
+```
+feat: déploiement de préproduction sur VPS partagé (images multi-stage prod / nginx / seeder, compose.prod derrière le nginx de l'hôte, Mailpit protégé, scripts deploy / reset / backup / gate, workflows image et deploy optionnels, fixtures exclues hors dev) ; docs: procédure VPS et amendement 1 de l'ADR 0005
+```
+
+---

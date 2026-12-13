@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maintenance — DRUMORA</title>
+<!-- Page statique : aucune dépendance externe (ni police, ni script, ni image distante). -->
+<style>
+  :root { --carbone:#141416; --orange:#FF6933; --ivoire:#F5F3EF; --gris:#5F5F68; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    font-size: 16px; line-height: 1.5;
+    background: var(--ivoire); color: var(--carbone);
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header { background: var(--carbone); padding: 16px 24px; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+  .brand svg { width: 32px; height: 32px; display: block; }
+  .brand span { font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif; font-weight: 700; font-size: 20px; letter-spacing: .08em; }
+  main { flex: 1; display: flex; align-items: center; padding: 64px 24px; }
+  .contenu { max-width: 640px; margin: 0 auto; width: 100%; }
+  h1 { font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif; font-weight: 700; font-size: clamp(28px, 5vw, 48px); line-height: 1.1; margin: 0 0 16px; }
+  .filet { width: 64px; height: 4px; background: var(--orange); border-radius: 2px; margin: 0 0 24px; }
+  p { margin: 0 0 16px; }
+  .discret { color: var(--gris); font-size: 14px; }
+  footer { padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/" aria-label="DRUMORA">
+    <svg viewBox="0 0 29 29" aria-hidden="true" focusable="false">
+      <path d="M6.38 2.9H16.53C24.07 2.9 27.84 7.83 27.84 14.5C27.84 21.17 23.49 26.1 16.53 26.1H12.47L16.24 22.04H16.53C21.46 22.04 23.49 18.85 23.49 14.5C23.49 10.15 20.88 6.96 16.53 6.96H10.44V12.47L6.38 16.53V2.9Z" fill="#FFFFFF"/>
+      <path d="M2.32 25.23L15.37 10.15M6.96 26.39L20.01 13.92" stroke="#FF6933" stroke-width="4.1" stroke-linecap="round" fill="none"/>
+      <circle cx="15.37" cy="10.15" r="1.74" fill="#FF6933"/><circle cx="20.01" cy="13.92" r="1.74" fill="#FF6933"/>
+    </svg>
+    <span>DRUMORA</span>
+  </a>
+</header>
+<main>
+  <div class="contenu">
+    <div class="filet"></div>
+    <h1>Maintenance en cours</h1>
+    <p>Le site est momentanément indisponible : nous le remettons en état (mise à jour ou remise à zéro de la démonstration).</p>
+    <p>Il sera de nouveau accessible dans quelques minutes. Merci de votre patience, vous pouvez actualiser la page.</p>
+    <p class="discret">Site de démonstration : aucun paiement réel n'est effectué.</p>
+  </div>
+</main>
+<footer class="discret">DRUMORA — L'essence du rythme.</footer>
+</body>
+</html>
