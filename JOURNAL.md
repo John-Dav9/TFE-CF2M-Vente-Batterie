@@ -851,3 +851,21 @@ feat: déploiement de préproduction sur VPS partagé (images multi-stage prod /
 ```
 
 ---
+
+### 40. Correctif du build des images de production
+
+**Prompt / commande**
+
+> (analyse collée, produite par l'assistant côté VPS) Cause trouvée : .dockerignore ligne 37 « *.env » exclut aussi le .env de la racine (« * » peut être vide). Le Dockerfile ligne 44 le copie, d'où l'échec du build (cible nginx, commit fd1bdf6). Correctif proposé : ajouter « !.env » après la ligne 37. Avant de fusionner : vérifie que .env ne contient que des valeurs de dev, puis explique pourquoi ce problème n'est pas apparu dans ton test de construction. Teste la construction des trois cibles (nginx, prod, seeder) depuis un git clone neuf, comme sur le serveur. Dis-moi quand c'est fusionné dans main.
+
+**Réponse de Claude**
+
+Diagnostic confirmé (la CI de la PR #19 l'avait signalé : job « Images » en échec, fusion faite malgré tout). `!.env` ajouté. `.env` ne contient que des valeurs de dev. Non vu avant : `*.env` ajouté après les essais de construction de `devops`, vérification finale sans reconstruction des images. Construction des trois cibles depuis un clone neuf sans cache : OK. Fusion à faire par l'utilisateur (Claude ne peut ni commiter ni pousser).
+
+Message de commit proposé :
+
+```
+fix: .dockerignore exclut le .env racine (*.env), nécessaire au build des images de production
+```
+
+---
