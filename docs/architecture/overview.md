@@ -127,20 +127,20 @@ Accès : `access_control` (`^/admin` → `ROLE_ADMIN`) et `#[IsGranted('ROLE_ADM
 - **CSRF** : formulaires de simulation de paiement et d'annulation avec le champ `_token` (jeton `submit`), actions du back-office avec leur jeton propre.
 - **Composants Live** : protection par les en-têtes Live (pas de jeton CSRF, pas de CORS sur `/_components`), ADR 0002.
 - **En-têtes HTTP** : `docker/nginx/security-headers.conf` (nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy).
-- **Mode factice** : la passerelle de paiement simulée est active partout ; elle doit être désactivée hors dev et démo avant la préproduction (point ouvert).
+- **Mode factice** : la passerelle de paiement simulée (`FakePaymentGateway`) n'est disponible que si `APP_FAKE_PAYMENT_ENABLED=1` (`.env` : `0`). Elle est activée en préproduction, pour la démo, par `app.env` (ADR 0005).
 
 ## Messenger et emails
 
 - Transport `async` : `MESSENGER_TRANSPORT_DSN` (`.env` : `doctrine://default?auto_setup=0`) ; `failed` : `doctrine://default?queue_name=failed`. Les deux utilisent la table `messenger_messages` créée par la migration initiale.
 - Tentatives : 3, multiplicateur 2. Les emails (`SendEmailMessage`) sont routés vers `async`.
-- Dev et test : `sync://`. Production : transport `async` et worker `messenger:consume` (étape de préproduction, non encore configurée).
+- Dev et test : `sync://`. Préproduction : `MESSENGER_TRANSPORT_DSN=doctrine://default?auto_setup=0` (fixé par `compose.prod.yaml`, jamais `sync://` hors démo) et un worker `messenger:consume async scheduler_default`.
 - Emails HTML et texte dans `templates/emails/` : confirmation, expédition, remboursement. Expéditeur : `app.mailer_from` (variable `MAILER_FROM`, `boutique@drumora.test` dans `.env`).
 - Mailer : `MAILER_DSN=smtp://mailer:1025` (Mailpit) en dev.
 
 ## Images
 
 - **Stockage** : nom de fichier seul en base (`product.image_filename`, `VARCHAR(255)`), fichiers dans `public/uploads/products/` (mapping Vich `products`, `SmartUniqueNamer`). Pas de BLOB. Les anciens fichiers sont conservés (`delete_on_update` et `delete_on_remove` à `false`) pour que les snapshots de `order_item` restent valides.
-- **Miniatures** : LiipImagine, driver `gd`, WebP généré (`webp.generate: true`). Filtres `product_thumb` (300×300, sortant) et `product_detail` (largeur 800). Cache dans `public/media/cache/`, servi par nginx (`location ^~ /media/cache/`).
+- **Miniatures** : LiipImagine, driver `gd`, WebP généré (`webp.generate: true`). Filtres `product_thumb` (300×300, sortant) et `product_detail` (largeur 800). Cache dans `public/media/cache/`. nginx ne sert que les chemins de miniatures en liste blanche (`app-locations.conf`) ; tout autre `/media/cache/` renvoie 404. Les originaux dans `public/uploads/` ne sont jamais servis en préproduction (`/uploads/` → 404).
 - **Dans Twig** : `('uploads/products/' ~ imageFilename)|imagine_filter('product_thumb')`.
 
 ## Modèle de données
@@ -153,17 +153,50 @@ Règles transverses :
 - `OrderItem` est un snapshot immuable (`productName`, `productImage`, `unitPriceInCents`) créé uniquement à l'état `cart`.
 - Suppressions : `RESTRICT` pour les catégories et la commande vers le client, `SET NULL` pour le produit d'une ligne, `CASCADE` pour les lignes d'une commande.
 
+## Déploiement et préproduction
+
+Préproduction publique (démo) sur un VPS unique, décidée par l'ADR 0005 ; procédure complète dans [vps-preprod.md](../devops/vps-preprod.md). Le même Dockerfile fournit les images de dev et de prod (cibles `dev`, `prod`, `nginx-prod`, `seeder` : voir [stack Docker](../devops/docker-setup.md#image-php--cibles-de-dockerphpdockerfile)).
+
+Flux HTTP (`compose.prod.yaml`) :
+
+```
+Internet (HTTPS 443 ; 80 pour la redirection et Certbot)
+  │
+  ▼
+nginx de l'HÔTE  TLS (Certbot), HSTS, X-Forwarded-*          (hors dépôt : deploy/host-nginx/)
+  ├─▶ 127.0.0.1:4005 → nginx   site : limit_req, /uploads/ → 404,   réseau « app » (sous-réseau fixe)
+  │     │                      /healthz, page de maintenance (503)
+  │     ▼
+  │   php        php-fpm (image prod), port 9000 interne
+  │     │
+  │     ▼
+  │   database   MariaDB 11.4, aucun port publié
+  │
+  └─▶ 127.0.0.1:4006 → mailpit   mail.<domaine> : authentification portée par Mailpit
+```
+
+Services de soutien :
+- `worker` : `messenger:consume async scheduler_default` (emails de commande, expiration des commandes `pending_payment`). Même image que `php`.
+- `seeder` : profil `demo`, jamais démarré en continu ; charge les données de démo (remise à zéro nocturne à 04:00 par un timer systemd, ou à la demande). Emails désactivés (`null://null`).
+
+Règles de réseau et de confiance :
+- Seuls `127.0.0.1:4005` (nginx) et `127.0.0.1:4006` (Mailpit) sont publiés. Le réseau Docker unique a un sous-réseau fixe (`EDGE_SUBNET`) : les requêtes du nginx de l'hôte entrent par sa passerelle ; nginx n'accepte `X-Forwarded-For` que de ce sous-réseau (`PROXY_SUBNET`), et Symfony fait de même (`TRUSTED_PROXIES`). Le nginx de l'hôte écrase `X-Forwarded-For` par `$remote_addr`.
+- Emails : les adresses réelles partent par Resend ; les adresses `@demo.test` (`X-Transport: demo`) sont envoyées à Mailpit, et rien ne sort du serveur pour elles.
+- Images : `php`, `nginx` et `seeder` sont construites sur le VPS (défaut) ou poussées sur GHCR par la CI (option), étiquetées par le SHA du commit ; le déploiement automatique, optionnel, suit la CI sur `main`, après approbation de l'environnement `preprod` (voir [CI et déploiement](../devops/github-actions.md#workflow-deploy-deployyml)).
+- Fixtures : `DataFixtures`, `Factory` et `Story` ne sont enregistrées comme services que dans le bloc `when@dev` (`config/services.yaml`), et l'image `php` est construite avec `composer install --no-dev` (la CI vérifie l'absence de `vendor/zenstruck` et de `doctrine-fixtures-bundle`). Seule l'image `seeder` embarque les dépendances de dev.
+
+Volumes : `uploads` (images produits) est monté par `php`, `worker` et `seeder` ; `media_cache` (miniatures) est monté en écriture par `php`, `worker` et `seeder`, et en lecture seule par `nginx`, qui ne monte pas `uploads`.
+
 ## Tests et qualité
 
 Suites PHPUnit 13 sous `tests/` : `Architecture/` (règles de structure), `Unit/` (entités, panier, DTO, voter, paiement), `Integration/` (services, workflow, subscribers, repositories, composants Live, fixtures), `Functional/` (parcours HTTP, back-office, CSRF). Commande : `docker compose exec -u app php php bin/phpunit`. Base de test : `app_test`, voir [stack Docker](../devops/docker-setup.md#base-de-test-app_test).
 
 ## Points ouverts
 
-Liste complète et à jour dans `.claude/MEMORY.md` (section « Points ouverts »). Principaux points avant la préproduction (étape 13) :
+Liste complète et à jour dans `.claude/MEMORY.md` (section « Points ouverts »). Points propres à la préproduction :
 
-- Passerelle factice désactivée hors dev et démo ; limiteurs sur le checkout et le paiement.
-- Expiration automatique des commandes `pending_payment` abandonnées (aucune pour l'instant).
-- `trusted_proxies`, `APP_ENV=prod`, `APP_DEBUG=0`, `--no-dev`, `trusted_hosts`, HSTS et CSP.
-- Vérification d'email et réinitialisation de mot de passe ; pages CGU et confidentialité.
+- HSTS à `max-age=86400` ; passage à un an après une semaine sans incident. CSP en Report-Only ; passage à `enforce` après une navigation complète (voir [vps-preprod.md](../devops/vps-preprod.md#16-passages-prévus-après-la-mise-en-service)).
+- Restauration de sauvegarde (section 14) et rotation de `MARIADB_PASSWORD` (section 19) : procédures documentées dans [vps-preprod.md](../devops/vps-preprod.md), **à valider sur le serveur** (non testées à la date de rédaction).
+- La remise à zéro ne vide pas Mailpit (boîte limitée à 500 messages).
+- `actionlint` jamais exécuté sur les workflows ; `importmap:audit` : nouvelles tentatives non testées sur le chemin d'erreur.
 - Traduction des données (catégories, produits) : stratégie à décider.
-- Pipeline CI GitHub Actions et déploiement VPS (étape 13) : non encore rédigés.

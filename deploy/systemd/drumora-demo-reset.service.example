@@ -1,0 +1,22 @@
+# Modèle (valeurs d'exemple : adapter User, Group et les chemins au serveur).
+# Remise à zéro de la démonstration (ADR 0005, décision 8).
+# Installation (sur le serveur, avec sudo) :
+#   sudo cp deploy/systemd/drumora-demo-reset.service.example /etc/systemd/system/drumora-demo-reset.service
+#   sudo cp deploy/systemd/drumora-demo-reset.timer.example   /etc/systemd/system/drumora-demo-reset.timer
+#   sudoedit /etc/systemd/system/drumora-demo-reset.service    # User, chemins, APP_ENV_FILE
+#   sudo systemctl daemon-reload && sudo systemctl enable --now drumora-demo-reset.timer
+# L'utilisateur doit pouvoir lancer docker (groupe docker) et lire le fichier d'environnement.
+[Unit]
+Description=DRUMORA - remise à zéro de la démonstration
+Documentation=file:///home/john_david/TFE_BATTERIE/app/deploy/reset-demo.sh
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=john_david
+WorkingDirectory=/home/john_david/TFE_BATTERIE/app
+Environment=APP_ENV_FILE=/home/john_david/TFE_BATTERIE/app.env
+ExecStart=/home/john_david/TFE_BATTERIE/app/deploy/reset-demo.sh
+TimeoutStartSec=30min
+Nice=10

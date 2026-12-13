@@ -26,8 +26,16 @@ services:
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name
+    # Hors fixtures de démo (DataFixtures, Factory, Story) : elles dépendent de paquets de
+    # développement (doctrine-fixtures-bundle, Foundry), absents de l'image de production
+    # (`composer install --no-dev`). Elles sont chargées en dev et en test (blocs ci-dessous),
+    # ainsi que par l'image « seeder » (APP_ENV=dev).
     App\:
         resource: '../src/'
+        exclude:
+            - '../src/DataFixtures/'
+            - '../src/Factory/'
+            - '../src/Story/'
 
     # Passerelle de paiement par défaut : simulation interne (remplaçable par Stripe Test Mode)
     App\Payment\PaymentGatewayInterface: '@App\Payment\FakePaymentGateway'
@@ -37,6 +45,17 @@ services:
 
 when@dev:
     services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        App\DataFixtures\:
+            resource: '../src/DataFixtures/'
+        App\Factory\:
+            resource: '../src/Factory/'
+        App\Story\:
+            resource: '../src/Story/'
+
         # Décore le purger par défaut de doctrine:fixtures:load (FK auto-référencée de category)
         App\DataFixtures\ForeignKeyChecksPurgerFactory:
             decorates: doctrine.fixtures.purger.orm_purger_factory
@@ -44,6 +63,17 @@ when@dev:
 
 when@test:
     services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        App\DataFixtures\:
+            resource: '../src/DataFixtures/'
+        App\Factory\:
+            resource: '../src/Factory/'
+        App\Story\:
+            resource: '../src/Story/'
+
         App\DataFixtures\ForeignKeyChecksPurgerFactory:
             decorates: doctrine.fixtures.purger.orm_purger_factory
             arguments: ['@.inner']

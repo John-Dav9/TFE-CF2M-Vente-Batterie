@@ -4,7 +4,7 @@
 
 En développement, toutes les briques tournent dans des conteneurs orchestrés par `compose.yaml`. Le serveur HTTP (`nginx`) et le runtime PHP (`php`, php-fpm) sont séparés. **Toutes les commandes Symfony, Composer et PHPUnit s'exécutent dans le conteneur `php`, avec `-u app`.**
 
-> Le déploiement de préproduction (`compose.prod.yaml`, Caddy, images `prod`) est décrit par l'ADR 0005 et sera documenté dans `docs/devops/vps-preprod.md` (PR 13d, non encore rédigé). Ce document ne couvre que le mode dev. Le modèle nginx de production (`docker/nginx/default.prod.conf`) est présent, mais aucune image ni service ne l'utilise encore.
+> Ce document couvre le mode dev (`compose.yaml`) et l'image PHP multi-cibles. Le déploiement de préproduction (`compose.prod.yaml`, nginx de l'hôte, images `prod`, `nginx-prod` et `seeder`) est décrit dans [vps-preprod.md](vps-preprod.md) et par l'ADR 0005.
 
 ## Services
 
@@ -13,7 +13,7 @@ Source : `compose.yaml` (vérifié avec `docker compose config`).
 | Service | Image | Ports (hôte, liés à `127.0.0.1`) | Volumes | Dépendances | Rôle |
 | --- | --- | --- | --- | --- | --- |
 | `nginx` | `nginx:1.27-alpine` | `8000:80` | `.` → `/var/www/html` (ro), `docker/nginx/default.conf`, `app-locations.conf`, `security-headers.conf` (ro) | `php` | Sert `public/`, les fichiers statiques et les uploads ; transmet les `.php` autorisés à php-fpm |
-| `php` | build `docker/php/Dockerfile` (base `php:8.5-fpm`) | aucun (`9000` interne) | `.` → `/var/www/html` (rw) | `database` (healthy) | php-fpm, Composer, console Symfony. `DATABASE_URL` composée à partir de `MARIADB_*` |
+| `php` | build `docker/php/Dockerfile`, cible `dev` (base `php:8.5-fpm`) | aucun (`9000` interne) | `.` → `/var/www/html` (rw) | `database` (healthy) | php-fpm, Composer, console Symfony. `DATABASE_URL` composée à partir de `MARIADB_*` |
 | `worker` | même build que `php` (`extends`) | aucun | idem `php` | idem `php` | Consommateur Messenger et Scheduler, **profil `worker`** (non démarré par défaut) |
 | `database` | `mariadb:11.4` | `3306:3306` | volume `database_data` → `/var/lib/mysql` ; `docker/database/init` → `/docker-entrypoint-initdb.d` (ro) | aucune | MariaDB, base `app` et base `app_test` (healthcheck `healthcheck.sh --connect --innodb_initialized`) |
 | `phpmyadmin` | `phpmyadmin:5` | `8080:80` | aucun | `database` (healthy) | Interface d'administration de la base (`PMA_HOST=database`, `UPLOAD_LIMIT=64M`) |
@@ -27,6 +27,34 @@ Points à connaître :
 - MariaDB n'applique `MARIADB_USER` et `MARIADB_PASSWORD` qu'à la **première** initialisation du volume. Changer ces variables ensuite ne modifie pas le compte existant : soit rétablir l'ancien mot de passe, soit supprimer le volume (`docker compose down -v`, perte des données).
 - Le volume `database_data` est nommé `tfe-cf2m-vente-batterie_database_data` : `docker compose down -v` le supprime (perte des données).
 - Les images `nginx`, `phpmyadmin` et `mariadb` ne sont pas épinglées par empreinte en dev (contrairement à la CI pour MariaDB, voir [github-actions.md](github-actions.md)).
+
+### Image PHP : cibles de `docker/php/Dockerfile`
+
+Le même Dockerfile sert à la dev et à la préproduction. Compose choisit la cible `dev` (`target: dev` dans `compose.yaml`), qui est aussi la cible construite par défaut (`docker build` sans `--target`) : elle est donc placée en dernier dans le fichier.
+
+| Cible | Contenu | Utilisée par |
+| --- | --- | --- |
+| `base` | `php:8.5-fpm`, extensions `intl`, `pdo_mysql`, `zip`, `gd` (freetype, jpeg, webp), `WORKDIR /var/www/html` | commune à toutes les cibles PHP |
+| `code` | sources de l'application (sans `vendor/`) | intermédiaire |
+| `composer` | Composer 2 (intermédiaire, jamais déployée) | intermédiaire |
+| `vendor` | `composer install --no-dev`, autoload `classmap-authoritative`, `.env.local.php` de prod | intermédiaire |
+| `prod` | `base` + code + `vendor`, assets compilés, cache de prod chauffé ; `php.prod.ini` | `php` et `worker` de `compose.prod.yaml` |
+| `nginx-prod` | `nginx:1.27-alpine` + `public/` compilé de `prod`, `default.prod.conf` (modèle envsubst), `app-locations.conf`, `security-headers.conf`, `maintenance.html` | `nginx` de `compose.prod.yaml` |
+| `vendor-dev` | `composer install` avec les dépendances de dev (Foundry, fixtures) | intermédiaire |
+| `seeder` | code + `vendor-dev` + `fixtures/photos/` ; `APP_ENV=dev` au lancement ; `USER www-data` | profil `demo` (remise à zéro de la démo) |
+| `dev` | base + Composer, git, `pcov` (désactivé), utilisateur `app` à l'UID/GID de l'hôte | `compose.yaml` (cible par défaut) |
+
+Construire une cible précise (sans toucher à la stack de dev) :
+
+```bash
+docker build -f docker/php/Dockerfile --target prod -t drumora-local/php:test .
+docker build -f docker/php/Dockerfile --target nginx-prod -t drumora-local/nginx:test .
+docker build -f docker/php/Dockerfile --target seeder -t drumora-local/seeder:test .
+```
+
+Le contexte de build exclut les fichiers listés dans `.dockerignore` (dépôt git, `docs/`, `deploy/`, `tests/`, `var/`, `vendor/`, dépendances JavaScript, uploads et miniatures, fichiers `.env.*.local`, `compose*.yaml`). Les uploads et les miniatures sont des volumes, jamais copiés dans l'image.
+
+Les images de préproduction sont construites et poussées par le job `image` de la CI (voir [github-actions.md](github-actions.md)). Les commandes `docker compose exec` de dev ne s'appliquent pas à elles : pour exécuter une commande dans l'image de prod, passer par `compose.prod.yaml` (voir [vps-preprod.md](vps-preprod.md)).
 
 ### Service `worker` (profil)
 
@@ -46,7 +74,11 @@ docker compose --profile worker stop worker
 | `docker/php/php.ini` | Copié en `zz-dev.ini` : `memory_limit=512M`, `upload_max_filesize=10M`, `post_max_size=12M`, `date.timezone=Europe/Brussels`, opcache avec `validate_timestamps=1`, `pcov.enabled=0`, `pcov.directory=/var/www/html/src` |
 | `docker/nginx/default.conf` | Configuration **de dev** : `root /var/www/html/public`, `client_max_body_size 12M`, `server_tokens off`, `location ^~ /assets/` (AssetMapper servi par Symfony), inclusion de `app-locations.conf`. `map` `$vary_accept` pour `Vary: Accept` |
 | `docker/nginx/app-locations.conf` | Blocs **communs** (dev et prod), inclus dans le `server` : fallback `try_files` vers `index.php` ; miniatures `/media/cache/(product_thumb\|product_detail)/…` servies si le fichier existe, sinon passées à Symfony ; `/media/cache/resolve/…` relancé vers `index.php` par `rewrite ^ /index.php last;` ; tout autre `/media/cache/` → 404 ; fichiers statiques (`expires 7d`) ; bloc `/index.php` (`fastcgi_pass php:9000`, `Vary` sur la redirection de miniature, en-têtes de sécurité refaits) ; autres `.php` → 404 |
-| `docker/nginx/default.prod.conf` | **Modèle** de préproduction (envsubst, voir ci-dessous), non utilisé pour l'instant |
+| `docker/nginx/default.prod.conf` | **Modèle** de préproduction (envsubst, voir ci-dessous), utilisé par la cible `nginx-prod` |
+| `docker/nginx/maintenance.html` | Page de maintenance (503) servie pendant un déploiement ou une remise à zéro |
+| `docker/php/php.prod.ini` | Réglages PHP de prod (`display_errors` off, OPcache sans revalidation, préchargement `config/preload.php`) ; copié en `zz-prod.ini` dans les cibles `prod` et `seeder` |
+| `deploy/host-nginx/drumora.conf.example` | Modèle du nginx de l'hôte (TLS Certbot, HSTS, `proxy_pass` vers `127.0.0.1:4005` et `4006`) ; non appliqué par le déploiement (voir [vps-preprod.md](vps-preprod.md)) |
+| `compose.prod.yaml` | Stack de préproduction (nginx, php, worker, database, mailpit, seeder ; ports `127.0.0.1:4005` et `127.0.0.1:4006` seulement), distincte de `compose.yaml` |
 | `docker/nginx/security-headers.conf` | En-têtes `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` (inclus dans `server`) |
 | `docker/database/init/01-test-db.sql` | Crée la base `app_test` et accorde `ALL` sur `app_test.*` à `app` (voir ci-dessous) |
 
@@ -54,17 +86,17 @@ docker compose --profile worker stop worker
 
 `try_files $uri /index.php …` sur cette route servirait `index.php` en statique. Le `rewrite ^ /index.php last;` relance la recherche de location, qui envoie la requête à php-fpm ; `REQUEST_URI` reste l'URL d'origine. Le `Vary: Accept` est posé dans le bloc `index.php`, car la redirection dépend de l'en-tête `Accept` (WebP ou non) : un cache partagé placé devant doit en tenir compte.
 
-### Modèle de production `default.prod.conf` (préparation de 13d)
+### Modèle de production `default.prod.conf`
 
-Fichier monté en `/etc/nginx/templates/default.conf.template` : l'image nginx remplace les **variables d'environnement définies** (envsubst) et laisse intactes les variables nginx (`$uri`…).
+Utilisé par la cible `nginx-prod` (copié en `/etc/nginx/templates/default.conf.template`) : l'image nginx remplace les **variables d'environnement définies** (envsubst) et laisse intactes les variables nginx (`$uri`…). `/healthz` répond `ok` sans PHP (sonde de santé du conteneur).
 
 | Variable | Rôle |
 | --- | --- |
 | `NGINX_SERVER_NAME` | Nom de domaine du site (`server_name`) |
-| `CADDY_SUBNET` | Sous-réseau Docker de Caddy (seul autorisé à fournir `X-Forwarded-For`, via `set_real_ip_from`) |
+| `PROXY_SUBNET` | Sous-réseau Docker du projet (`EDGE_SUBNET`) : sa passerelle est l'adresse du nginx de l'hôte, seule autorisée à fournir `X-Forwarded-For` (`set_real_ip_from`) |
 
 Contenu, par rapport à la dev :
-- `realip` : `real_ip_header X-Forwarded-For`, `real_ip_recursive off`. PHP reçoit l'adresse de Caddy dans `REMOTE_ADDR` et lit lui-même `X-Forwarded-For` (`trusted_proxies`).
+- `realip` : `real_ip_header X-Forwarded-For`, `real_ip_recursive off`. PHP reçoit l'adresse de la passerelle Docker dans `REMOTE_ADDR` et lit lui-même `X-Forwarded-For` (`trusted_proxies`).
 - Limiteurs `limit_req` (réponse 429, journal en `warn`) :
 
 | Zone | Débit | Burst | Clé (cible) |

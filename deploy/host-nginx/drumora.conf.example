@@ -1,0 +1,126 @@
+# Modèle de configuration du nginx de l'HÔTE (VPS partagé, ADR 0005 amendement 1).
+# Aucune valeur réelle : remplacer « exemple.be » (domaine) par le vrai domaine.
+#
+# Copier vers /etc/nginx/sites-available/drumora.conf puis activer (lien dans sites-enabled).
+# Ce fichier vit sur le serveur, HORS déploiement automatique ; l'hôte sert d'autres sites :
+# toujours `sudo nginx -t` AVANT `sudo systemctl reload nginx` (jamais de restart à l'aveugle).
+#
+# Procédure Certbot (les deux noms DNS demo.exemple.be et mail.demo.exemple.be pointent vers le VPS) :
+#   1. Installer d'abord SEULEMENT le serveur du port 80 ci-dessous (le bloc « listen 443 » ne
+#      démarre pas sans certificat), puis : sudo nginx -t && sudo systemctl reload nginx
+#   2. Obtenir les certificats sans toucher aux autres sites :
+#        sudo certbot certonly --webroot -w /var/www/certbot \
+#             -d demo.exemple.be -d mail.demo.exemple.be
+#      (ou un certificat par nom : deux commandes `-d` séparées ; adapter les chemins ci-dessous
+#       à /etc/letsencrypt/live/<nom du premier -d>/). `--nginx` est déconseillé : il réécrit
+#       des fichiers partagés avec les autres sites.
+#   3. Activer les blocs 443, puis : sudo nginx -t && sudo systemctl reload nginx
+#   4. Le renouvellement est celui de Certbot déjà en place ; vérifier : sudo certbot renew --dry-run
+#
+# Ce que fait ICI le nginx de l'hôte : TLS, redirection, HSTS, transmission de l'adresse du client.
+# Tout le reste (en-têtes nosniff / X-Frame-Options / Referrer-Policy / Permissions-Policy, CSP, limiteurs,
+# liste blanche /media/cache/, /uploads/ en 404, page de maintenance) vient du nginx du conteneur :
+# ne PAS les répéter ici (en-têtes en double).
+
+# --- HTTP : redirection vers HTTPS, sauf le défi ACME de Certbot ---------------------------------
+server {
+    listen 80;
+    listen [::]:80;      # à retirer si l'hôte n'a pas d'IPv6 (sinon nginx -t échoue)
+    server_name demo.exemple.be mail.demo.exemple.be;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# --- Site de démonstration -----------------------------------------------------------------------
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl; # à retirer si l'hôte n'a pas d'IPv6
+    http2 on;
+    server_name demo.exemple.be;
+
+    ssl_certificate     /etc/letsencrypt/live/demo.exemple.be/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/demo.exemple.be/privkey.pem;
+    # Réglages TLS de Certbot, comme les autres sites de l'hôte (si le fichier existe) :
+    # include /etc/letsencrypt/options-ssl-nginx.conf;
+    # ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+    # Protocoles et chiffrements : valeurs par défaut de l'hôte (ne pas les redéfinir ici : partagés).
+
+    # HSTS progressif : 1 jour au départ ; à passer à 31536000 (1 an) après une semaine sans incident.
+    # Jamais includeSubDomains ni preload (le domaine peut héberger autre chose).
+    add_header Strict-Transport-Security "max-age=86400" always;
+
+    # Cohérent avec nginx du conteneur (12M), php.prod.ini (post_max_size 12M) et Assert\Image (2M)
+    client_max_body_size 12M;
+
+    location / {
+        proxy_pass http://127.0.0.1:4005;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+
+        # Host d'origine conservé (trusted_hosts côté Symfony). X-Forwarded-Host est transmis pour
+        # information seulement : Symfony ne lui fait pas confiance (trusted_headers).
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        # ÉCRASÉ, jamais $proxy_add_x_forwarded_for : ce nginx est le premier proxy, un
+        # en-tête fourni par le client ne doit pas atteindre les limiteurs ni les journaux.
+        proxy_set_header X-Forwarded-For   $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Port  $server_port;
+        # Transmis pour information : Symfony NE lui fait PAS confiance (trusted_headers sans
+        # x-forwarded-host) ; l'hôte reste celui de l'en-tête Host ci-dessus, filtré par trusted_hosts.
+        proxy_set_header X-Forwarded-Host  $host;
+
+        # PHP : max_execution_time 30 s
+        proxy_connect_timeout 5s;
+        proxy_send_timeout    60s;
+        proxy_read_timeout    60s;
+    }
+}
+
+# --- Mailpit (emails des comptes @demo.test), protégé par Mailpit lui-même -------------------------
+# L'authentification (interface ET API) est portée par Mailpit (MP_UI_AUTH_FILE) : aucun
+# auth_basic ici, le port local 4006 reste ainsi protégé pour tout processus de l'hôte.
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl; # à retirer si l'hôte n'a pas d'IPv6
+    http2 on;
+    server_name mail.demo.exemple.be;
+
+    ssl_certificate     /etc/letsencrypt/live/demo.exemple.be/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/demo.exemple.be/privkey.pem;
+    # Réglages TLS de Certbot, comme les autres sites de l'hôte (si le fichier existe) :
+    # include /etc/letsencrypt/options-ssl-nginx.conf;
+    # ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    add_header Strict-Transport-Security "max-age=86400" always;
+    # Mailpit ne pose pas ces en-têtes lui-même
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    client_max_body_size 1M;
+
+    location / {
+        proxy_pass http://127.0.0.1:4006;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Forwarded-For   $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Mises à jour en direct de l'interface (WebSocket sur /api/events)
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        $connection_upgrade;
+        proxy_read_timeout 300s;
+    }
+}
+
+# À placer UNE fois dans le contexte http de l'hôte (ex. /etc/nginx/conf.d/connection-upgrade.conf)
+# s'il n'existe pas déjà (vérifier : grep -r connection_upgrade /etc/nginx) :
+#   map $http_upgrade $connection_upgrade {
+#       default upgrade;
+#       ''      close;
+#   }

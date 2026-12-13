@@ -1,0 +1,98 @@
+# Déploiement sur le VPS de préproduction (ADR 0005, décision 11).
+#
+# - automatique : après une CI réussie sur un push vers main (images déjà poussées sur GHCR par le
+#   job « image ») ;
+# - manuel (workflow_dispatch) : redéployer ou revenir en arrière en indiquant le SHA (40 caractères).
+#
+# L'environnement « preprod » doit être protégé (réviseurs requis : approbation manuelle avant
+# chaque déploiement). Secrets d'environnement (jamais dans le dépôt), saisis avec :
+#   gh secret set --env preprod PREPROD_SSH_HOST      (nom ou IP du VPS)
+#   gh secret set --env preprod PREPROD_SSH_USER      (utilisateur du serveur propriétaire du dépôt)
+#   gh secret set --env preprod PREPROD_SSH_PORT      (port SSH, ex. 22)
+#   gh secret set --env preprod PREPROD_SSH_KEY       (clé privée ed25519 dédiée)
+#   gh secret set --env preprod PREPROD_SSH_KNOWN_HOSTS  (ligne known_hosts du serveur)
+# La clé est restreinte côté serveur à deploy-gate.sh : elle ne peut lancer que « deploy <sha> ».
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "SHA complet (40 caractères) du commit à déployer ou rétablir"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Un seul déploiement à la fois, jamais interrompu en cours de route.
+concurrency:
+  group: deploy-preprod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Déployer en préproduction
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # CI réussie sur un push vers main, ou lancement manuel. Le déploiement automatique reste
+    # inactif tant que la variable de dépôt PREPROD_ENABLED ne vaut pas « true » (serveur prêt) :
+    #   gh variable set PREPROD_ENABLED --body true
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.PREPROD_ENABLED == 'true' &&
+       github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    environment: preprod
+    env:
+      # Jamais interpolés dans le script : transmis par l'environnement
+      SHA_AUTO: ${{ github.event.workflow_run.head_sha }}
+      SHA_MANUAL: ${{ inputs.version }}
+      SSH_HOST: ${{ secrets.PREPROD_SSH_HOST }}
+      SSH_USER: ${{ secrets.PREPROD_SSH_USER }}
+      SSH_PORT: ${{ secrets.PREPROD_SSH_PORT }}
+      SSH_KEY: ${{ secrets.PREPROD_SSH_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.PREPROD_SSH_KNOWN_HOSTS }}
+    steps:
+      - name: Déterminer et valider le SHA
+        id: sha
+        run: |
+          sha="${SHA_MANUAL:-$SHA_AUTO}"
+          if ! printf '%s' "$sha" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::SHA invalide (40 caractères hexadécimaux en minuscules attendus)"
+            exit 1
+          fi
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+
+      - name: Vérifier la présence des secrets
+        run: |
+          for v in SSH_HOST SSH_USER SSH_PORT SSH_KEY SSH_KNOWN_HOSTS; do
+            if [ -z "${!v}" ]; then
+              echo "::error::secret d'environnement preprod manquant : PREPROD_${v}"
+              exit 1
+            fi
+          done
+
+      - name: Préparer SSH
+        run: |
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+
+      # La commande distante est validée par deploy-gate.sh (clé restreinte) ; ici, SHA déjà contrôlé.
+      - name: Déployer
+        env:
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" -o ConnectTimeout=20 \
+            "${SSH_USER}@${SSH_HOST}" "deploy ${SHA}"
+
+      - name: Nettoyer les clés
+        if: always()
+        run: rm -rf "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"

@@ -2,6 +2,7 @@
 
 - **Date :** 2026-12-11
 - **Statut :** acceptée (arbitrages de l'utilisateur du 2026-12-11 : architecture, découpage, Caddy, GHCR, déploiement avec approbation, secrets serveur validés ; Resend + Mailpit protégé ; administrateur de démo complet ; décisions 8 à 15 du compte rendu validées implicitement)
+- **Amendement :** [amendement 1 — VPS partagé](#amendement-1--vps-partagé-2026-12-13) (2026-12-13)
 - **Étape :** 13 (CI et préproduction)
 - **Liens :** [ADR 0001](0001-modele-de-donnees.md) (UUIDv7, snapshots), [ADR 0003](0003-commande-workflow.md) (workflow, `OrderService::cancel()`, commandes abandonnées), [ADR 0004](0004-back-office.md) (back-office, auteur des transitions), Points ouverts de `.claude/MEMORY.md` (audits étapes 7, 9–10 et 12 : H1, M1, M2, B1, B3, B4, P1–P4, M-B, B-D, B-E)
 
@@ -42,6 +43,8 @@ Le détail des lots est en fin de document (« Plan d'implémentation »).
 
 ### 2. Architecture de déploiement
 
+> **Modifiée par l'[amendement 1](#amendement-1--vps-partagé-2026-12-13) (2026-12-13)** : voir en fin de document.
+
 Docker Compose de production sur le VPS (`compose.prod.yaml`, distinct de `compose.yaml` de dev) :
 
 ```
@@ -70,6 +73,8 @@ Internet ──443/80──▶ caddy (TLS Let's Encrypt, HSTS)
 
 ### 3. Images Docker (multi-stage)
 
+> **Modifiée par l'[amendement 1](#amendement-1--vps-partagé-2026-12-13) (2026-12-13)** : voir en fin de document.
+
 Un seul `docker/php/Dockerfile` à plusieurs cibles :
 
 | Cible | Contenu | Usage |
@@ -86,6 +91,8 @@ Un seul `docker/php/Dockerfile` à plusieurs cibles :
 - Aucune variable secrète n'est passée en `ARG` / `ENV` de build : le `cache:warmup` de build utilise des valeurs factices (`APP_SECRET=build`, `DATABASE_URL` factice) ; les `%env()%` sont résolus à l'exécution.
 
 ### 4. Configuration prod et durcissement
+
+> **Modifiée par l'[amendement 1](#amendement-1--vps-partagé-2026-12-13) (2026-12-13)** : voir en fin de document.
 
 - `APP_ENV=prod`, `APP_DEBUG=0`, dépendances `--no-dev` : le profiler (qui stockait les mots de passe soumis, P2) et `/_profiler` n'existent pas dans l'image.
 - **Paiement factice (H1)** : variable `APP_FAKE_PAYMENT_ENABLED` (booléen), **`0` dans `.env`**, `1` dans `.env.dev` et `.env.test`, `1` dans l'environnement du serveur de démo. `PaymentGatewayInterface` gagne `isAvailable(): bool` ; `FakePaymentGateway::isAvailable()` renvoie le flag. `CheckoutService::placeOrder()` refuse avant toute écriture (`CheckoutException::paymentUnavailable()`), la page `/commande` affiche « Commandes fermées », `FakePaymentController` répond 404 si le flag est faux. Le futur adaptateur Stripe implémentera la même méthode : les contrôleurs ne changent pas.
@@ -128,6 +135,8 @@ Un seul `docker/php/Dockerfile` à plusieurs cibles :
 - Commande `app:orders:expire-pending` appelant le même service (exécution manuelle, tests). Consommé par le `worker` (`scheduler_default`) en prod ; en dev, lancer la commande ou `messenger:consume scheduler_default` à la main.
 
 ### 6. Emails en démo publique — Resend + Mailpit protégé (validé le 2026-12-11)
+
+> **Modifiée par l'[amendement 1](#amendement-1--vps-partagé-2026-12-13) (2026-12-13)** : voir en fin de document.
 
 Il faut un vrai relais pour les emails de vérification et de réinitialisation des visiteurs, mais les comptes `@demo.test` ne doivent rien envoyer à l'extérieur.
 
@@ -172,6 +181,8 @@ Autres points :
 
 ### 8. Remise à zéro nocturne
 
+> **Modifiée par l'[amendement 1](#amendement-1--vps-partagé-2026-12-13) (2026-12-13)** : voir en fin de document.
+
 Timer systemd sur l'hôte (`rythme-demo-reset.timer`, 04:00 Europe/Brussels, `Persistent=true`) lançant `deploy/reset-demo.sh` :
 
 1. refuse de s'exécuter si `APP_DEMO_MODE` n'est pas `1` dans le fichier d'environnement ;
@@ -185,6 +196,8 @@ Timer systemd sur l'hôte (`rythme-demo-reset.timer`, 04:00 Europe/Brussels, `Pe
 Le purger supprime aussi les comptes, commandes et demandes de réinitialisation des visiteurs : la promesse « données effacées chaque nuit » de la politique de confidentialité est tenue. Les sessions de fichiers deviennent orphelines (déconnexion), les remember-me sont invalidés (empreinte de mot de passe changée).
 
 ### 9. Secrets — stratégie
+
+> **Modifiée par l'[amendement 1](#amendement-1--vps-partagé-2026-12-13) (2026-12-13)** : voir en fin de document.
 
 - **Source unique sur le serveur** : `/etc/rythme-et-frappe/app.env` (propriétaire `deploy`, droits `600`), hors du dépôt cloné, lu par `docker compose --env-file` (interpolation) et `env_file:` (conteneurs). Contenu : `APP_SECRET`, `MARIADB_PASSWORD`, `MARIADB_ROOT_PASSWORD`, `MAILER_DSN`, `DEMO_MAILER_DSN`, `MAILER_FROM`, `DEFAULT_URI`, `TRUSTED_HOSTS`, `TRUSTED_PROXIES`, `APP_FAKE_PAYMENT_ENABLED`, `APP_DEMO_MODE`, identifiants de l'authentification basique de Mailpit (empreinte bcrypt). `DATABASE_URL` est **composé** par `compose.prod.yaml` à partir de `MARIADB_USER` / `MARIADB_PASSWORD` / `MARIADB_DATABASE` (une seule source) ; mots de passe générés en hexadécimal (`openssl rand -hex 32`) pour rester sûrs dans une URL.
 - Le dépôt contient seulement `deploy/app.env.example` (noms des variables, commentaires, **aucune valeur**).
@@ -204,6 +217,8 @@ Déclenchée sur `push` et `pull_request` ; `permissions: contents: read` par d�
 
 ### 11. Déploiement
 
+> **Modifiée par l'[amendement 1](#amendement-1--vps-partagé-2026-12-13) (2026-12-13)** : voir en fin de document.
+
 - **Workflow `.github/workflows/deploy.yml`** : déclenché par `workflow_run` (CI réussie sur `main`) et `workflow_dispatch` (entrée `version` = SHA, pour redéployer ou revenir en arrière). Job dans l'environnement **`preprod` protégé** (approbation manuelle de l'utilisateur). Il se connecte en SSH avec la clé restreinte et transmet le SHA.
 - **Côté serveur** : `deploy-gate.sh` valide le SHA (`^[0-9a-f]{40}$`), fait `git fetch` + `git checkout --detach <sha>` dans `/srv/rythme-et-frappe` (seuls `compose.prod.yaml`, `docker/caddy/`, `deploy/` y sont utiles : le code est dans l'image), puis `deploy/deploy.sh <sha>` :
   1. `docker compose pull` (images `:<sha>`) ;
@@ -218,6 +233,8 @@ Déclenchée sur `push` et `pull_request` ; `permissions: contents: read` par d�
 - **Écarté : déploiement automatique sans approbation** (une démo devant un jury ne doit pas changer pendant une présentation).
 
 ### 12. Sauvegarde et exploitation
+
+> **Modifiée par l'[amendement 1](#amendement-1--vps-partagé-2026-12-13) (2026-12-13)** : voir en fin de document.
 
 - Les données de démo sont éphémères : **pas de sauvegarde hors site**. `deploy/backup-db.sh` (`mariadb-dump --single-transaction` compressé, conservé 7 jours dans `/srv/rythme-et-frappe-backups/`) sert au retour arrière d'un déploiement.
 - À sauvegarder par l'utilisateur hors du serveur : le contenu de `app.env` (gestionnaire de mots de passe).
@@ -235,7 +252,7 @@ Déclenchée sur `push` et `pull_request` ; `permissions: contents: read` par d�
 ## Alternatives écartées (complément)
 
 - **Traefik** : découverte par étiquettes Docker et tableau de bord utiles pour plusieurs services, superflus pour une application ; configuration plus verbeuse que Caddy.
-- **nginx + certbot** : configuration connue, mais renouvellement par tâche planifiée et rechargement à orchestrer, plus de pièces mobiles.
+- **nginx + certbot** (retenu finalement pour le nginx de l'hôte, voir amendement 1) : configuration connue, mais renouvellement par tâche planifiée et rechargement à orchestrer, plus de pièces mobiles.
 - **Caddy seul (sans nginx)** : réécrire les règles `/media/cache/` et perdre `limit_req` natif.
 - **Fixtures en `require` et bundles actifs en prod** : Foundry, Faker et le chargeur de fixtures dans l'image servie au public, risque de purge accidentelle de la base.
 - **Instantané SQL + archive d'images versionnés comme base de démo** : rapide et sans dépendances de dev, mais à régénérer à chaque migration et images binaires à stocker ; l'image `seeder` reste reproductible à partir du code.
@@ -356,3 +373,31 @@ Vérification : un push de l'utilisateur sur la branche rend la CI verte (PR ouv
 - Orientation EXIF perdue au réencodage : acceptable, à revoir si des photos de smartphone sont téléversées.
 - Purge des messages `failed` anciens et des comptes non vérifiés : à concevoir pour une future production (la remise à zéro nocturne y pourvoit en démo).
 - Sessions en base (survie aux déploiements) : non retenu pour la démo.
+
+## Amendement 1 — VPS partagé (2026-12-13)
+
+- **Statut :** acceptée (option A choisie par l'utilisateur le 2026-12-13). Les décisions 2, 3, 4, 6, 8, 9, 11 et 12 restent valables sauf sur les points ci-dessous.
+
+### Contexte
+
+Constat sur le VPS réel : les ports 80 / 443 sont tenus par le **nginx de l'hôte avec Certbot**, qui sert **six autres sites**. Caddy (décision 2) ne peut pas les publier sans déplacer ces sites, ce qui est hors du périmètre du projet.
+
+### Décision
+
+- **Le nginx de l'hôte remplace Caddy** : TLS par Certbot (certificats du domaine et de `mail.<domaine>`), redirection HTTP → HTTPS, **HSTS progressif sans `includeSubDomains`** ni `preload` (comme la décision 4), `proxy_pass http://127.0.0.1:4005` avec `Host` conservé, `X-Forwarded-For $remote_addr` (**écrasé**, jamais `$proxy_add_x_forwarded_for`, sinon le client choisit son IP), `X-Forwarded-Proto $scheme`, `X-Forwarded-Port $server_port`. Pas de `X-Forwarded-Host` (inchangé).
+- **Publication des ports** : le conteneur nginx de l'application publie seulement `127.0.0.1:4005` ; Mailpit seulement `127.0.0.1:4006` (interface web ; SMTP jamais publié), servi sur `mail.<domaine>` par le nginx de l'hôte et **protégé par mot de passe** (empreinte dans `app.env` ; l'authentification est de préférence portée par Mailpit lui-même pour couvrir aussi un accès local au port). Plus de service `caddy` ni de volumes `caddy_*`.
+- **Réseau** : un réseau Docker à **sous-réseau fixe dédié au projet** (variable du fichier d'environnement, à choisir sans chevauchement avec les réseaux existants de l'hôte) ; les connexions arrivant par les ports publiés y entrent avec l'adresse de la **passerelle** de ce réseau, qui est le seul proxy de confiance : `TRUSTED_PROXIES` (Symfony) et `set_real_ip_from` (realip du nginx conteneur) = cette passerelle.
+- **MariaDB dédiée** au projet (conteneur `database`, aucun port publié), indépendante d'une éventuelle base de l'hôte.
+- **Images construites sur le VPS** (`docker compose build`) pour le premier déploiement ; la publication GHCR et le workflow `deploy` sont **conservés mais optionnels**, actifs seulement si la variable de dépôt `PREPROD_ENABLED` vaut `true`. Cela assouplit l'alternative écartée « build sur le serveur » (décision 11) : acceptable tant que la démo n'a qu'un serveur ; l'artefact construit localement n'est pas celui testé par la CI.
+- **Production sans `.env.local`** : `APP_ENV=prod` et `APP_DEBUG=0` forcés par l'image et par `compose.prod.yaml` (un fichier local ne peut pas réactiver le débogage).
+- **Chemins** (précisés le 2026-12-13 d'après le serveur réel, sans utilisateur `deploy`) : dépôt cloné dans `/home/john_david/TFE_BATTERIE/app` (propriétaire `john_david`), configuration `/home/john_david/TFE_BATTERIE/app.env` (600), htpasswd Mailpit et sauvegardes à côté ; les scripts ne codent aucun chemin (`APP_ENV_FILE`, par défaut le dossier parent du dépôt) ; timer `drumora-demo-reset` (décision 8, fichiers `.example`).
+
+### Conséquences
+
+- La configuration du nginx de l'hôte **vit sur le serveur**, hors déploiement automatique ; le dépôt n'en versionne qu'un modèle : `deploy/host-nginx/drumora.conf.example`. Les en-têtes de sécurité applicatifs restent posés par le nginx conteneur (`security-headers.conf`) ; seul HSTS est posé par l'hôte.
+- Le renouvellement des certificats est celui de Certbot déjà en place (aucune tâche propre au projet).
+- Une erreur dans la configuration de l'hôte peut **couper les six autres sites** : toujours `nginx -t` avant `systemctl reload nginx`, jamais de `restart` à l'aveugle.
+- Le compte `deploy` (clé de CI restreinte) **ne peut pas modifier la configuration de l'hôte** (ni `/etc/nginx`, ni `sudo nginx`) : seules les opérations Docker du projet lui sont permises.
+- Toute personne ou tout processus de l'hôte capable de joindre `127.0.0.1:4005` est traité comme le proxy de confiance (peut forger `X-Forwarded-For`) : accepté, l'hôte étant de confiance.
+- Lots 11 à 14 à ajuster : `compose.prod.yaml` sans Caddy, `docker/caddy/` supprimé, modèle nginx hôte, `app.env.example` (sous-réseau, ports), `docs/devops/vps-preprod.md` (procédure Certbot / nginx hôte), audit en ligne incluant l'absence d'impact sur les autres sites.
+- Alternatives écartées : **Caddy sur d'autres ports derrière le nginx hôte** (double TLS / double proxy sans bénéfice) ; **déplacer les six sites derrière Caddy** (risque et périmètre hors projet) ; **base MariaDB partagée de l'hôte** (couplage des sauvegardes, des versions et des droits).

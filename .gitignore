@@ -26,3 +26,11 @@
 /.php-cs-fixer.php
 /.php-cs-fixer.cache
 ###< friendsofphp/php-cs-fixer ###
+
+# Déploiement : état local du serveur (SHA en service et précédent)
+/deploy/.current
+/deploy/.previous
+/deploy/.lock
+
+# Secrets du serveur (jamais versionnés)
+*.htpasswd

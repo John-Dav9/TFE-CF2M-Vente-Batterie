@@ -1,0 +1,231 @@
+# Stack de préproduction (VPS) : démo publique (ADR 0005, décisions 2, 8 et 9).
+# Distincte de compose.yaml (dev). Aucun secret ni domaine réel dans ce fichier :
+# tout vient du fichier d'environnement du serveur (modèle : deploy/app.env.example).
+#
+# Toujours lancer via les scripts de deploy/ (ils fixent l'environnement) ou, à la main :
+#   export IMAGE_TAG=<sha>
+#   docker compose -f compose.prod.yaml --env-file /chemin/vers/app.env <commande>
+#
+# Variables d'interpolation (fichier --env-file) : APP_DOMAIN, IMAGE_REPOSITORY (défaut « drumora »),
+# EDGE_SUBNET, APP_HOST_PORT, MAILPIT_HOST_PORT, MARIADB_*, MAILPIT_AUTH_FILE. IMAGE_TAG est fournie
+# par les scripts (SHA déployé).
+#
+# TLS et ports 80 / 443 : tenus par le nginx de l'HÔTE (Certbot), qui relaie vers les deux ports
+# locaux ci-dessous (modèle : deploy/host-nginx/drumora.conf.example). Ce fichier ne publie
+# AUCUN autre port, et seulement sur 127.0.0.1.
+#
+# Images : `docker compose ... build` (source locale « IMAGE_SOURCE=local ») ou `pull` (GHCR) ; dans
+# les deux cas l'image est étiquetée par le SHA déployé.
+# Chemin du fichier d'environnement des conteneurs : APP_ENV_FILE (défaut ../app.env, à côté du dépôt cloné).
+name: drumora
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-php-environment: &php-environment
+  APP_ENV: prod
+  APP_DEBUG: "0"
+  # Une seule source des identifiants de base : MARIADB_* (mots de passe en hexadécimal, sûrs dans une URL)
+  DATABASE_URL: "mysql://${MARIADB_USER:?}:${MARIADB_PASSWORD:?}@database:3306/${MARIADB_DATABASE:?}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+  # Dérivées du domaine et du sous-réseau : pas de seconde saisie possible à désynchroniser
+  DEFAULT_URI: "https://${APP_DOMAIN:?}"
+  DEMO_MAILBOX_URL: "https://mail.${APP_DOMAIN}"
+  TRUSTED_PROXIES: "${EDGE_SUBNET:?}"
+  # File asynchrone (Doctrine) : jamais sync:// en prod ; un worker la consomme
+  MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
+
+services:
+  nginx:
+    image: "${IMAGE_REPOSITORY:-drumora}/nginx:${IMAGE_TAG:?}"
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: nginx-prod
+    restart: unless-stopped
+    # Seul point d'entrée HTTP : le nginx de l'hôte relaie vers ce port local.
+    ports:
+      - "127.0.0.1:${APP_HOST_PORT:-4005}:80"
+    environment:
+      NGINX_SERVER_NAME: "${APP_DOMAIN:?}"
+      # Sous-réseau du proxy amont : seul autorisé à fournir X-Forwarded-For (voir réseau « app »)
+      PROXY_SUBNET: "${EDGE_SUBNET:?}"
+    volumes:
+      # Miniatures générées par php, lues par nginx (/uploads/ n'est jamais servi)
+      - media_cache:/var/www/html/public/media/cache:ro
+      # Fichier témoin /maintenance/on créé par les scripts (réponse 503)
+      - maintenance:/maintenance
+    networks:
+      - app
+    depends_on:
+      - php
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  php:
+    image: "${IMAGE_REPOSITORY:-drumora}/php:${IMAGE_TAG:?}"
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: prod
+    restart: unless-stopped
+    env_file:
+      - ${APP_ENV_FILE:-../app.env}
+    environment: *php-environment
+    volumes:
+      - uploads:/var/www/html/public/uploads/products
+      - media_cache:/var/www/html/public/media/cache
+    networks:
+      - app
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # Consommateur Messenger : emails (file async) et Scheduler (expiration des commandes).
+  # Redémarré à chaque déploiement (nouvelle image). Arrêté pendant la remise à zéro.
+  worker:
+    # Même image que « php » (construite par le service php)
+    image: "${IMAGE_REPOSITORY:-drumora}/php:${IMAGE_TAG:?}"
+    restart: unless-stopped
+    user: www-data
+    command: ["php", "bin/console", "messenger:consume", "async", "scheduler_default", "--time-limit=3600", "--memory-limit=128M"]
+    env_file:
+      - ${APP_ENV_FILE:-../app.env}
+    environment: *php-environment
+    volumes:
+      - uploads:/var/www/html/public/uploads/products
+      - media_cache:/var/www/html/public/media/cache
+    networks:
+      - app
+    depends_on:
+      database:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  database:
+    image: mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: "${MARIADB_DATABASE:?}"
+      MARIADB_USER: "${MARIADB_USER:?}"
+      MARIADB_PASSWORD: "${MARIADB_PASSWORD:?}"
+      MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD:?}"
+    volumes:
+      - database_data:/var/lib/mysql
+    networks:
+      - app
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # Boîte de capture des emails des comptes @demo.test. SMTP (1025) joignable seulement depuis le
+  # réseau « app », jamais publié. Interface web et API (8025) publiées sur 127.0.0.1 seulement :
+  # le nginx de l'hôte les expose sur mail.<domaine> (TLS). Authentification EXIGÉE par Mailpit
+  # lui-même (interface ET API) : fichier htpasswd (bcrypt) du serveur, monté en lecture seule.
+  # Aucun relais sortant configuré : rien ne quitte le serveur.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_HOST_PORT:-4006}:8025"
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "500"
+      MP_UI_AUTH_FILE: /etc/mailpit/htpasswd
+    volumes:
+      - mailpit_data:/data
+      - type: bind
+        source: ${MAILPIT_AUTH_FILE:-../mailpit.htpasswd}
+        target: /etc/mailpit/htpasswd
+        read_only: true
+        bind:
+          # Fichier absent : erreur claire au lieu d'un dossier créé par Docker (interface sans mot de passe)
+          create_host_path: false
+    networks:
+      - app
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # Remise à zéro de la démo (profil « demo », jamais démarré en continu) :
+  #   docker compose ... --profile demo run --rm seeder
+  # Aucun email : MAILER_DSN=null://null ; messages traités sans file (sync://).
+  seeder:
+    image: "${IMAGE_REPOSITORY:-drumora}/seeder:${IMAGE_TAG:?}"
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: seeder
+    profiles: ["demo"]
+    restart: "no"
+    user: www-data
+    env_file:
+      - ${APP_ENV_FILE:-../app.env}
+    environment:
+      APP_ENV: dev
+      APP_DEBUG: "0"
+      DATABASE_URL: "mysql://${MARIADB_USER:?}:${MARIADB_PASSWORD:?}@database:3306/${MARIADB_DATABASE:?}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+      MESSENGER_TRANSPORT_DSN: "sync://"
+      MAILER_DSN: "null://null"
+      DEMO_MAILER_DSN: "null://null"
+      DEFAULT_URI: "https://${APP_DOMAIN:?}"
+    volumes:
+      - uploads:/var/www/html/public/uploads/products
+      - media_cache:/var/www/html/public/media/cache
+    networks:
+      - app
+    depends_on:
+      database:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+networks:
+  # Réseau unique du projet, à sous-réseau FIXE (EDGE_SUBNET, ex. 172.30.0.0/24, sans chevauchement avec
+  # les réseaux de l'hôte). Les requêtes du nginx de l'hôte vers 127.0.0.1:APP_HOST_PORT entrent au
+  # conteneur nginx avec l'adresse de la PASSERELLE de ce réseau (docker-proxy ou NAT) : ce sous-réseau
+  # est donc la source de confiance pour X-Forwarded-For (PROXY_SUBNET de nginx, TRUSTED_PROXIES de
+  # Symfony : même valeur). Un seul réseau : avec deux réseaux, Docker peut faire entrer le trafic publié
+  # par l'autre passerelle (constaté à l'essai) et X-Forwarded-For ne serait plus pris en compte.
+  # Non « internal » : php et le worker doivent joindre l'API de Resend (HTTPS sortant). Aucun port
+  # publié hors des deux ports locaux de nginx et de Mailpit.
+  app:
+    ipam:
+      config:
+        - subnet: "${EDGE_SUBNET:?}"
+
+volumes:
+  database_data:
+  # public/uploads/products : écrit par php / worker / seeder ; nginx ne le monte pas
+  uploads:
+  # public/media/cache : miniatures Liip (écrit par php, lu par nginx)
+  media_cache:
+  maintenance:
+  mailpit_data:
